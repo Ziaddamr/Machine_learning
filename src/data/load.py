@@ -1,4 +1,7 @@
 import pandas as pd
-df = pd.read_csv('data/H2.csv')
-for col in df.select_dtypes(include=["object", "string"]).columns:
-    df[col] = df[col].str.strip()
+
+def load_raw(path="data/H2.csv"):
+    df = pd.read_csv(path)
+    for col in df.select_dtypes(include=["object", "string"]).columns:
+        df[col] = df[col].str.strip()
+    return df
