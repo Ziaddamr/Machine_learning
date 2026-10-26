@@ -39,3 +39,6 @@ print("\nADR summary:")
 print(df["ADR"].describe())
 print("ADR < 0:", (df["ADR"] < 0).sum())
 print("ADR == 0:", (df["ADR"] == 0).sum())
+top = train["Country"].value_counts().head(10).index
+print(train[train["Country"].isin(top)].groupby(
+    "Country")["IsCanceled"].mean())
