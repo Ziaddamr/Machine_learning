@@ -18,6 +18,14 @@ REGRESSION_REMOVED = [
     "TotalOfSpecialRequests",
     "IsCanceled"
 ]
+CLUSTRING_REMOVED = [
+    "IsCanceled", "ReservationStatus", "ReservationStatusDate",
+    "BookingChanges", "AssignedRoomType", "RequiredCarParkingSpaces", "TotalOfSpecialRequests",
+    "Country", "Agent", "Company",
+    "ArrivalDateYear", "ArrivalDateMonth", "ArrivalDateWeekNumber", "ArrivalDateDayOfMonth",
+    "Babies", "DaysInWaitingList", "Meal", "ReservedRoomType", "DistributionChannel",
+    "PreviousCancellations", "PreviousBookingsNotCanceled",
+]
 
 
 def get_X_y_classification(df):
@@ -32,6 +40,10 @@ def get_X_y_regression(df):
     return X, y
 
 
+def get_X_clustring(df):
+    X = df.drop(columns=CLUSTRING_REMOVED)
+    return X
+
  # for test
 if __name__ == "__main__":
     import pandas as pd
@@ -40,9 +52,12 @@ if __name__ == "__main__":
     train = pd.read_csv(PROJECT_ROOT / "data" / "processed" / "train.csv")
     X_train, y_train = get_X_y_classification(train)
 
-    print(X_train.shape, y_train.shape)
-    print(X_train.columns.tolist())
-    X_reg, y_reg = get_X_y_regression(train)
-    print("Regression:", X_reg.shape, y_reg.shape)
-    print("IsCanceled in X?", "IsCanceled" in X_reg.columns)
-    print("ADR in X?", "ADR" in X_reg.columns)
+    X_clu = get_X_clustring(train)
+    print("Clustering:", X_clu.shape)
+    print(X_clu.columns.tolist())
+    print("IsCanceled in X?", "IsCanceled" in X_clu.columns)
+
+    # numbers for the report (group E reasons)
+    for col in ["Babies", "DaysInWaitingList", "PreviousCancellations", "PreviousBookingsNotCanceled"]:
+        print(col, "% zeros:", round((train[col] == 0).mean() * 100, 1))
+    print(train["Meal"].value_counts(normalize=True).head(3))
