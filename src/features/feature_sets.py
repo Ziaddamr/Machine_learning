@@ -8,11 +8,27 @@ CLASSIFICATION_REMOVED = [
     "RequiredCarParkingSpaces",
     "TotalOfSpecialRequests",
 ]
+REGRESSION_TARGET = "ADR"
+REGRESSION_REMOVED = [
+    "ReservationStatus",
+    "ReservationStatusDate",
+    "BookingChanges",
+    "AssignedRoomType",
+    "RequiredCarParkingSpaces",
+    "TotalOfSpecialRequests",
+    "IsCanceled"
+]
 
 
 def get_X_y_classification(df):
     y = df[CLASSIFICATION_TARGET]
     X = df.drop(columns=[CLASSIFICATION_TARGET] + CLASSIFICATION_REMOVED)
+    return X, y
+
+
+def get_X_y_regression(df):
+    y = df[REGRESSION_TARGET]
+    X = df.drop(columns=[REGRESSION_TARGET]+REGRESSION_REMOVED)
     return X, y
 
 
@@ -26,6 +42,7 @@ if __name__ == "__main__":
 
     print(X_train.shape, y_train.shape)
     print(X_train.columns.tolist())
-    top = train["Country"].value_counts().head(10).index
-    print(train[train["Country"].isin(top)].groupby(
-        "Country")["IsCanceled"].mean())
+    X_reg, y_reg = get_X_y_regression(train)
+    print("Regression:", X_reg.shape, y_reg.shape)
+    print("IsCanceled in X?", "IsCanceled" in X_reg.columns)
+    print("ADR in X?", "ADR" in X_reg.columns)
