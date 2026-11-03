@@ -2,6 +2,8 @@ import pandas as pd
 from pathlib import Path
 from sklearn.model_selection import train_test_split
 from src.data.load import load_raw, PROJECT_ROOT
+from src.preprocessing.cleaning import drop_invalid_rows
+
 
 OUT_DIR = OUT_DIR = PROJECT_ROOT / "data" / "processed"
 
@@ -16,7 +18,7 @@ def make_split():
         print("Split already exists.")
         return
 
-    clean_df = load_raw()
+    clean_df = drop_invalid_rows(load_raw())
 
     train_val_set, test_set = train_test_split(
         clean_df, test_size=0.2, random_state=42, stratify=clean_df["IsCanceled"])
