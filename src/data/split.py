@@ -1,41 +1,39 @@
-import pandas as pd
-from pathlib import Path
+
 from sklearn.model_selection import train_test_split
-from src.data.load import load_raw, PROJECT_ROOT
+
+from src.config import CONFIG, PROCESSED_DIR, SEED
+from src.data.load import load_raw
 from src.preprocessing.cleaning import drop_invalid_rows
 
+SPLIT_NAMES = ("train", "validation", "test")
 
-OUT_DIR = OUT_DIR = PROJECT_ROOT / "data" / "processed"
 
+def make_split(overwrite: bool = False) -> dict:
+    paths = {name: PROCESSED_DIR / f"{name}.csv" for name in SPLIT_NAMES}
+    if not overwrite and all(p.exists() for p in paths.values()):
+        print("Split already exists in", PROCESSED_DIR,
+              "(use --overwrite to rebuild).")
+        return paths
 
-def make_split():
-    train_path = OUT_DIR / "train.csv"
-    validation_path = OUT_DIR / "validation.csv"
+    raw = load_raw()
+    clean_df = drop_invalid_rows(raw)
+    target = CONFIG["split"]["stratify_on"]
 
-    test_path = OUT_DIR / "test.csv"
+    train_val, test = train_test_split(
+        clean_df, test_size=CONFIG["split"]["test_size"], random_state=SEED, stratify=clean_df[target])
+    train, validation = train_test_split(
+        train_val, test_size=CONFIG["split"]["validation_size"], random_state=SEED, stratify=train_val[target])
 
-    if train_path.exists() or validation_path.exists() or test_path.exists():
-        print("Split already exists.")
-        return
+    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    for name, part in zip(SPLIT_NAMES, (train, validation, test)):
+        part.to_csv(paths[name], index=False)
 
-    clean_df = drop_invalid_rows(load_raw())
-
-    train_val_set, test_set = train_test_split(
-        clean_df, test_size=0.2, random_state=42, stratify=clean_df["IsCanceled"])
-
-    train_set, validation_set = train_test_split(
-        train_val_set, test_size=0.2, random_state=42, stratify=train_val_set["IsCanceled"])
-
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    train_set.to_csv(train_path, index=False)
-    validation_set.to_csv(validation_path, index=False)
-    test_set.to_csv(test_path, index=False)
-
-    print(len(train_set), len(validation_set), len(test_set))
-
-    print(train_set["IsCanceled"].mean())
-    print(validation_set["IsCanceled"].mean())
-    print(test_set["IsCanceled"].mean())
+    print(
+        f"Raw rows: {len(raw):,} -> after cleaning/deduplication: {len(clean_df):,}")
+    for name, part in zip(SPLIT_NAMES, (train, validation, test)):
+        print(
+            f"  {name:<10} {len(part):>6,} rows   cancel rate {part[target].mean():.3f}")
+    return paths
 
 
 if __name__ == "__main__":
