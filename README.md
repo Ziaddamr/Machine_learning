@@ -10,9 +10,9 @@ City Hotel dataset (`H2.csv`, 79,330 bookings × 31 variables; António, Almeida
 
 | Name | Student ID | GitHub account |
 |---|---|---|
+| Yehia Mohamed Yossry | 24P0484 | [@YehiaYossry](https://github.com/YehiaYossry) |
 | Youssef Ahmed Salah | 24P0111 | [@YoussefSalah07](https://github.com/YoussefSalah07) |
 | Youssef Ahmed Mohamed Shawky | 24P0132 | [@Youssefshawky1](https://github.com/Youssefshawky1) |
-| Yehia Mohamed Yossry | 24P0484 | [@YehiaYossry](https://github.com/YehiaYossry) |
 | Ziad Amr Mahmoud | 24P0158 | [@Ziaddamr](https://github.com/Ziaddamr) |
 
 - **GitHub repository:** <https://github.com/Ziaddamr/Machine_learning>
@@ -174,7 +174,7 @@ The full tables are in `outputs/milestone1/results_summary.md`, and each run's s
 
 | Member | Contribution | Commits |
 |---|---|---|
+| Yehia Mohamed Yossry | _fill in_ | [commits](https://github.com/Ziaddamr/Machine_learning/commits?author=YehiaYossry) |
 | Youssef Ahmed Salah | _fill in_ | [commits](https://github.com/Ziaddamr/Machine_learning/commits?author=YoussefSalah07) |
 | Youssef Ahmed Mohamed Shawky | _fill in_ | [commits](https://github.com/Ziaddamr/Machine_learning/commits?author=Youssefshawky1) |
-| Yehia Mohamed Yossry | _fill in_ | [commits](https://github.com/Ziaddamr/Machine_learning/commits?author=YehiaYossry) |
 | Ziad Amr Mahmoud | _fill in_ | [commits](https://github.com/Ziaddamr/Machine_learning/commits?author=Ziaddamr) |
