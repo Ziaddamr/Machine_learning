@@ -1,0 +1,28 @@
+seed: 42
+
+paths:
+  raw_data: data/H2.csv
+  processed_dir: data/processed     
+  outputs_dir: outputs              
+  artifacts_dir: artifacts          
+
+data:
+  expected_shape: [79330, 31]
+  max_valid_adr: 5000
+
+split:
+  test_size: 0.20
+  validation_size: 0.20
+  stratify_on: IsCanceled
+
+cv:
+  n_folds: 5
+
+preprocessing:
+  onehot_min_frequency: 0.01
+  log_transform: [LeadTime, DaysInWaitingList, PreviousCancellations, PreviousBookingsNotCanceled, TotalNights]
+
+clustering:
+  baseline_k: 4                 
+  k_scan: [2, 3, 4, 5, 6, 7, 8] 
+  silhouette_sample_size: 10000 

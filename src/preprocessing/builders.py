@@ -1,25 +1,52 @@
+import numpy as np
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
+
+from src.config import CONFIG
+from src.features.engineering import prepare
+from src.features.feature_sets import FEATURES
+
+LOG_COLUMNS = CONFIG["preprocessing"]["log_transform"]
+MIN_FREQ = CONFIG["preprocessing"]["onehot_min_frequency"]
 
 
-def build_preprocessor(numeric, categorical, scale=True) -> ColumnTransformer:
-    num_steps = [("impute", SimpleImputer(strategy="median"))]
-    if scale:
-        num_steps.append(("scale", StandardScaler()))
+def build_preprocessor(numeric, categorical, scale=True, log_cols=None) -> ColumnTransformer:
 
-    cat_steps = [
+    log_cols = [c for c in (
+        LOG_COLUMNS if log_cols is None else log_cols) if c in numeric]
+    plain_cols = [c for c in numeric if c not in log_cols]
+
+    def num_pipe(log):
+        steps = [("impute", SimpleImputer(strategy="median"))]
+        if log:
+            steps.append(("log1p", FunctionTransformer(
+                np.log1p, feature_names_out="one-to-one")))
+        if scale:
+            steps.append(("scale", StandardScaler()))
+        return Pipeline(steps)
+
+    cat_pipe = Pipeline([
         ("impute", SimpleImputer(strategy="most_frequent")),
-        ("onehot", OneHotEncoder(
-            handle_unknown="infrequent_if_exist",
-            # rare categories (Country, Agent) are pooled
-            min_frequency=0.01,
-            sparse_output=False,
-        )),
-    ]
+        ("onehot", OneHotEncoder(handle_unknown="infrequent_if_exist",
+                                 min_frequency=MIN_FREQ, sparse_output=False)),
+    ])
 
-    return ColumnTransformer([
-        ("num", Pipeline(num_steps), numeric),
-        ("cat", Pipeline(cat_steps), categorical),
+    transformers = []
+    if log_cols:
+        transformers.append(("num_log", num_pipe(True), log_cols))
+    if plain_cols:
+        transformers.append(("num", num_pipe(False), plain_cols))
+    if categorical:
+        transformers.append(("cat", cat_pipe, categorical))
+    return ColumnTransformer(transformers, remainder="drop", verbose_feature_names_out=False)
+
+
+def build_pipeline(task: str, estimator, scale=True) -> Pipeline:
+    numeric, categorical = FEATURES[task]
+    return Pipeline([
+        ("prepare", FunctionTransformer(prepare)),
+        ("preprocess", build_preprocessor(numeric, categorical, scale=scale)),
+        ("model", estimator),
     ])

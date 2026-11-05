@@ -1,11 +1,11 @@
 import pandas as pd
 
-from src.data.load import PROJECT_ROOT
-
-
-PROCESSED = PROJECT_ROOT / "data" / "processed"
+from src.config import PROCESSED_DIR
 
 
 def read_split(name: str) -> pd.DataFrame:
-    """name: 'train', 'validation' or 'test'."""
-    return pd.read_csv(PROCESSED / f"{name}.csv")
+    path = PROCESSED_DIR / f"{name}.csv"
+    if not path.exists():
+        raise FileNotFoundError(
+            f"{path} not found - run `python main.py split` first.")
+    return pd.read_csv(path)
