@@ -1,10 +1,4 @@
-"""IsCanceled classification models.
 
-Milestone 1: untuned baselines only. `dummy_most_frequent` (always predicts "not
-canceled") is a reference floor showing what accuracy alone is worth on a 70/30 class
-balance. Milestone 2 adds >= 2 more families (e.g. random_forest, xgboost,
-gaussian_nb, knn, svm, mlp) and their tuned versions to this registry.
-"""
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
 
