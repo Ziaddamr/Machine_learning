@@ -1,4 +1,6 @@
 
+from unicodedata import name
+
 from sklearn.dummy import DummyRegressor
 from sklearn.linear_model import LinearRegression
 
@@ -9,10 +11,17 @@ BASELINE_MODELS = {
 
 
 def get_models(name="all") -> dict:
+
     if name == "all":
-        return {k: f() for k, f in BASELINE_MODELS.items()}
+        result = {}
+        for model_name, make_model in BASELINE_MODELS.items():
+            new_model = make_model()
+            result[model_name] = new_model
+
+        return result                                 # 5. give back the full dictionary
     if name not in BASELINE_MODELS:
-        raise ValueError(f"Unknown regression model '{name}'. Available: {list(BASELINE_MODELS)}")
+        raise ValueError(
+            f"Unknown regression model '{name}'. Available: {list(BASELINE_MODELS)}")
     return {name: BASELINE_MODELS[name]()}
 
 

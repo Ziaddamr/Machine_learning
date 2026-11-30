@@ -1,0 +1,2 @@
+algorithm,stage,k,n_samples,n_features_after_preprocessing,inertia,fit_seconds,silhouette,davies_bouldin,calinski_harabasz
+kmeans,baseline,4,53042,19,189398.30085234425,3.862,0.25491535847216945,1.2500456077197735,16241.18989380578

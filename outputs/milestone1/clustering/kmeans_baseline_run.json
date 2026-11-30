@@ -1,0 +1,31 @@
+{
+  "algorithm": "kmeans",
+  "stage": "baseline",
+  "k": 4,
+  "n_samples": 53042,
+  "n_features_after_preprocessing": 19,
+  "inertia": 189398.30085234425,
+  "fit_seconds": 3.862,
+  "silhouette": 0.25491535847216945,
+  "davies_bouldin": 1.2500456077197735,
+  "calinski_harabasz": 16241.18989380578,
+  "hyperparameters": {
+    "n_clusters": 4,
+    "n_init": 10,
+    "init": "k-means++",
+    "random_state": 42
+  },
+  "numeric_features": [
+    "LeadTime",
+    "TotalNights",
+    "TotalGuests",
+    "Children",
+    "ADR",
+    "IsRepeatedGuest"
+  ],
+  "categorical_features": [
+    "MarketSegment",
+    "CustomerType",
+    "DepositType"
+  ]
+}

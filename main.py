@@ -1,54 +1,121 @@
+"""CSE382 City Hotel (H2) project - command-line interface.
+
+Run from the project root, e.g.  python main.py milestone1
+"""
 import argparse
+import json
+
+
+def cmd_split(args):
+    from src.data.split import make_split
+    make_split(overwrite=args.overwrite)
 
 
 def cmd_analyze(args):
-    print("analyze: not implemented yet")
+    print("analyze: EDA module is being rewritten for Milestone 2 (src/data/explore.py).")
+
 
 def cmd_train(args):
-    print(f"train: task={args.task}, model={args.model} (not implemented yet)")
-    
+    if args.task == "regression":
+        from src.regression.models import run_baselines
+    else:
+        from src.classification.models import run_baselines
+    table = run_baselines(args.model)
+    print(table.round(3).to_string(index=False))
+
+
 def cmd_tune(args):
-    print(f"tune: task={args.task}, model={args.model} (not implemented yet)")
+    print(
+        f"tune: task={args.task}, model={args.model} - Milestone 2 (not implemented yet)")
+
 
 def cmd_evaluate(args):
-    print(f"evaluate: task={args.task}, model={args.model} (not implemented yet)")
+    """Print saved results; does not retrain anything."""
+    from src.config import OUTPUTS_DIR
+    import pandas as pd
+    path = OUTPUTS_DIR / "milestone1" / args.task / "baseline_results.csv"
+    if not path.exists():
+        print(
+            f"No results at {path}. Run: python main.py train --task {args.task}")
+        return
+    table = pd.read_csv(path)
+    if args.model != "all":
+        table = table[table["model"] == args.model]
+    print(table.round(3).to_string(index=False))
+
 
 def cmd_predict(args):
-    print(f"predict: task={args.task}, (not implemented yet)")
+    print(f"predict: task={args.task} - Milestone 2 (not implemented yet)")
+
 
 def cmd_cluster(args):
-    print(f"cluster: algorithm={args.algorithm} (not implemented yet)")
+    if args.algorithm != "kmeans":
+        print(f"cluster: {args.algorithm} - Milestone 2 (not implemented yet)")
+        return
+    from src.clustering.baseline import run_kmeans_baseline
+    out = run_kmeans_baseline()
+    print(json.dumps({k: v for k, v in out["result"].items(
+    ) if not isinstance(v, (dict, list))}, indent=2))
+    print(out["profile"].to_string(index=False))
+
+
+def cmd_milestone1(args):
+    """split -> regression + classification baselines -> K-Means baseline -> results summary."""
+    from src.data.split import make_split
+    from src.regression.models import run_baselines as run_reg
+    from src.classification.models import run_baselines as run_clf
+    from src.clustering.baseline import run_kmeans_baseline
+    from src.evaluation.report import write_summary
+    make_split()
+    run_reg()
+    run_clf()
+    run_kmeans_baseline()
+    print(write_summary())
+
 
 def build_parser():
-    parser = argparse.ArgumentParser(description="CSE382 City Hotel ML project")
+    parser = argparse.ArgumentParser(
+        description="CSE382 City Hotel ML project")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    analyze = sub.add_parser("analyze", help="Dataset info and EDA")
-    analyze.set_defaults(func=cmd_analyze)
-    
-    train = sub.add_parser("train", help="Train a model")
-    train.add_argument("--task", choices=["regression", "classification"], required=True)
+    split = sub.add_parser(
+        "split", help="Clean, deduplicate and write train/validation/test")
+    split.add_argument("--overwrite", action="store_true")
+    split.set_defaults(func=cmd_split)
+
+    sub.add_parser("analyze", help="Dataset info and EDA").set_defaults(
+        func=cmd_analyze)
+
+    train = sub.add_parser("train", help="Train baseline models")
+    train.add_argument(
+        "--task", choices=["regression", "classification"], required=True)
     train.add_argument("--model", default="all")
     train.set_defaults(func=cmd_train)
-    
+
     tune = sub.add_parser("tune", help="Tune a model")
-    tune.add_argument("--task", choices=["regression", "classification"], required=True)
+    tune.add_argument(
+        "--task", choices=["regression", "classification"], required=True)
     tune.add_argument("--model", default="all")
     tune.set_defaults(func=cmd_tune)
 
-    evaluate = sub.add_parser("evaluate", help="Evaluate a model")
-    evaluate.add_argument("--task", choices=["regression", "classification"], required=True)
+    evaluate = sub.add_parser("evaluate", help="Show saved results")
+    evaluate.add_argument(
+        "--task", choices=["regression", "classification", "clustering"], required=True)
     evaluate.add_argument("--model", default="all")
     evaluate.set_defaults(func=cmd_evaluate)
 
-    predict = sub.add_parser("predict", help="Make predictions with a model")
-    predict.add_argument("--task", choices=["regression", "classification"], required=True)
+    predict = sub.add_parser("predict", help="Predict with a saved model")
+    predict.add_argument(
+        "--task", choices=["regression", "classification"], required=True)
     predict.set_defaults(func=cmd_predict)
 
-    cluster = sub.add_parser("cluster", help="Cluster data Analysis")
-    cluster.add_argument("--algorithm", choices=["kmeans", "agglomerative", "dbscan", "gmm"], default="kmeans")
+    cluster = sub.add_parser("cluster", help="Clustering analysis")
+    cluster.add_argument(
+        "--algorithm", choices=["kmeans", "agglomerative", "dbscan", "gmm"], default="kmeans")
     cluster.set_defaults(func=cmd_cluster)
 
+    sub.add_parser("milestone1", help="Run every Milestone 1 step").set_defaults(
+        func=cmd_milestone1)
     return parser
 
 
