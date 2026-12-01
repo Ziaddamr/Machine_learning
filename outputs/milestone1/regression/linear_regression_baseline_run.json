@@ -1,0 +1,66 @@
+{
+  "task": "regression",
+  "model": "linear_regression",
+  "stage": "baseline",
+  "n_train": 33946,
+  "n_validation": 8487,
+  "n_features_after_preprocessing": 80,
+  "fit_seconds": 1.269,
+  "cv_mae_mean": 15.647685085696779,
+  "cv_mae_std": 0.2006078260330987,
+  "cv_rmse_mean": 22.81422281393813,
+  "cv_rmse_std": 0.43889545992113455,
+  "cv_r2_mean": 0.6956214900266887,
+  "cv_r2_std": 0.006355905743392567,
+  "val_mae": 15.48390871120127,
+  "val_mse": 516.2470606473579,
+  "val_rmse": 22.7210708516865,
+  "val_r2": 0.7092714855407991,
+  "hyperparameters": {
+    "copy_X": true,
+    "fit_intercept": true,
+    "n_jobs": null,
+    "positive": false,
+    "tol": 1e-06
+  },
+  "numeric_features": [
+    "LeadTime",
+    "ArrivalDateYear",
+    "ArrivalDateDayOfMonth",
+    "StaysInWeekendNights",
+    "TotalNights",
+    "TotalGuests",
+    "Children",
+    "Babies",
+    "IsRepeatedGuest",
+    "PreviousCancellations",
+    "PreviousBookingsNotCanceled",
+    "DaysInWaitingList"
+  ],
+  "categorical_features": [
+    "ArrivalDateMonth",
+    "Meal",
+    "Country",
+    "MarketSegment",
+    "DistributionChannel",
+    "ReservedRoomType",
+    "DepositType",
+    "Agent",
+    "Company",
+    "CustomerType"
+  ],
+  "preprocessing": {
+    "numeric": "median impute -> log1p (skewed) -> StandardScaler",
+    "log1p_columns": [
+      "LeadTime",
+      "DaysInWaitingList",
+      "PreviousCancellations",
+      "PreviousBookingsNotCanceled",
+      "TotalNights"
+    ],
+    "categorical": "mode impute -> one-hot",
+    "onehot_min_frequency": 0.01
+  },
+  "cv": "KFold(n_splits=5, shuffle=True, random_state=42)",
+  "seed": 42
+}

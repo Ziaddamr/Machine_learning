@@ -1,0 +1,16 @@
+{
+  "decision_tree": {
+    "min_samples_leaf": 5,
+    "max_depth": null
+  },
+  "random_forest": {
+    "n_estimators": 100,
+    "max_features": 0.5,
+    "max_depth": null
+  },
+  "gradient_boosting": {
+    "max_leaf_nodes": 63,
+    "max_iter": 300,
+    "learning_rate": 0.1
+  }
+}
