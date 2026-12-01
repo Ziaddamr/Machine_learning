@@ -3,10 +3,17 @@ from unicodedata import name
 
 from sklearn.dummy import DummyRegressor
 from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import GradientBoostingRegressor, HistGradientBoostingRegressor, RandomForestRegressor
+from sklearn.tree import DecisionTreeRegressor
+
+from src.config import SEED
 
 BASELINE_MODELS = {
     "dummy_mean": lambda: DummyRegressor(strategy="mean"),
     "linear_regression": lambda: LinearRegression(),
+    "decision_tree": lambda: DecisionTreeRegressor(random_state=SEED),
+    "random_forest": lambda: RandomForestRegressor(random_state=SEED),
+    "gradient_boosting": lambda: HistGradientBoostingRegressor(random_state=SEED),
 }
 
 
@@ -18,7 +25,7 @@ def get_models(name="all") -> dict:
             new_model = make_model()
             result[model_name] = new_model
 
-        return result                                 # 5. give back the full dictionary
+        return result
     if name not in BASELINE_MODELS:
         raise ValueError(
             f"Unknown regression model '{name}'. Available: {list(BASELINE_MODELS)}")

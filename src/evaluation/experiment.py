@@ -73,19 +73,19 @@ def run_supervised(task: str, models: dict, stage: str = "baseline", plots_for=N
                                     "onehot_min_frequency": CONFIG["preprocessing"]["onehot_min_frequency"]},
                   "cv": f"{type(cv).__name__}(n_splits={cv.n_splits}, shuffle=True, random_state={SEED})",
                   "seed": SEED}
-        (res_dir / f"{name}_run.json").write_text(json.dumps(record,
-                                                             indent=2, default=float), encoding="utf-8")
+        (res_dir / f"{name}_{stage}_run.json").write_text(json.dumps(record,
+                                                                     indent=2, default=float), encoding="utf-8")
         joblib.dump(pipe, art_dir / f"{name}_{stage}.joblib")
 
         if plots_for is None or name in plots_for:
             if task == "regression":
                 M.plot_regression_diagnostics(
-                    y_va, pred, f"{name} ({stage}) - ADR", res_dir / f"{name}_diagnostics.png")
+                    y_va, pred, f"{name} ({stage}) - ADR", res_dir / f"{name}_{stage}_diagnostics.png")
             else:
                 M.plot_confusion(
-                    y_va, pred, f"{name} ({stage}) - validation", res_dir / f"{name}_confusion_matrix.png")
+                    y_va, pred, f"{name} ({stage}) - validation", res_dir / f"{name}_{stage}_confusion_matrix.png")
                 M.plot_roc_pr(
-                    y_va, score, f"{name} ({stage}) - IsCanceled", res_dir / f"{name}_roc_pr.png")
+                    y_va, score, f"{name} ({stage}) - IsCanceled", res_dir / f"{name}_{stage}_roc_pr.png")
 
     table = pd.DataFrame(rows)
     table.to_csv(res_dir / f"{stage}_results.csv", index=False)

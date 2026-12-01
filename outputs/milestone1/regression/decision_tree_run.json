@@ -1,0 +1,73 @@
+{
+  "task": "regression",
+  "model": "decision_tree",
+  "stage": "tuned",
+  "n_train": 33946,
+  "n_validation": 8487,
+  "n_features_after_preprocessing": 80,
+  "fit_seconds": 0.777,
+  "cv_mae_mean": 13.32709594312791,
+  "cv_mae_std": 0.19122412915162582,
+  "cv_rmse_mean": 21.625760450767224,
+  "cv_rmse_std": 0.5337005164872667,
+  "cv_r2_mean": 0.7265974772741616,
+  "cv_r2_std": 0.004420905902940479,
+  "val_mae": 13.008201618994764,
+  "val_mse": 454.9760347940651,
+  "val_rmse": 21.330167247212692,
+  "val_r2": 0.7437767363859698,
+  "hyperparameters": {
+    "ccp_alpha": 0.0,
+    "criterion": "squared_error",
+    "max_depth": 20,
+    "max_features": null,
+    "max_leaf_nodes": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 20,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "random_state": 42,
+    "splitter": "best"
+  },
+  "numeric_features": [
+    "LeadTime",
+    "ArrivalDateYear",
+    "ArrivalDateDayOfMonth",
+    "StaysInWeekendNights",
+    "TotalNights",
+    "TotalGuests",
+    "Children",
+    "Babies",
+    "IsRepeatedGuest",
+    "PreviousCancellations",
+    "PreviousBookingsNotCanceled",
+    "DaysInWaitingList"
+  ],
+  "categorical_features": [
+    "ArrivalDateMonth",
+    "Meal",
+    "Country",
+    "MarketSegment",
+    "DistributionChannel",
+    "ReservedRoomType",
+    "DepositType",
+    "Agent",
+    "Company",
+    "CustomerType"
+  ],
+  "preprocessing": {
+    "numeric": "median impute -> log1p (skewed) -> StandardScaler",
+    "log1p_columns": [
+      "LeadTime",
+      "DaysInWaitingList",
+      "PreviousCancellations",
+      "PreviousBookingsNotCanceled",
+      "TotalNights"
+    ],
+    "categorical": "mode impute -> one-hot",
+    "onehot_min_frequency": 0.01
+  },
+  "cv": "KFold(n_splits=5, shuffle=True, random_state=42)",
+  "seed": 42
+}
