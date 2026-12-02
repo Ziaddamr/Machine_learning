@@ -1,0 +1,10 @@
+rule,rows,pct
+0 guests (adults+children+babies),167,0.211
+0 nights booked,331,0.417
+children/babies but 0 adults,223,0.281
+ADR < 0,0,0.0
+ADR == 0,1208,1.523
+ADR >= 5000,1,0.001
+IsCanceled=1 but status Check-Out,0,0.0
+IsCanceled=0 but status not Check-Out,0,0.0
+category value 'Undefined',4,0.005

@@ -12,7 +12,8 @@ def cmd_split(args):
 
 
 def cmd_analyze(args):
-    print("analyze: EDA module is being rewritten for Milestone 2 (src/data/explore.py).")
+    from src.data.explore import run_eda
+    run_eda()
 
 
 def cmd_train(args):

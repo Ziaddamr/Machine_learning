@@ -1,0 +1,5 @@
+column,nan,null_string,total_missing,pct_missing
+Company,0,75641,75641,95.35
+Agent,0,8131,8131,10.25
+Country,24,0,24,0.03
+Children,4,0,4,0.01

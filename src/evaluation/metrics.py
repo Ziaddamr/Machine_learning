@@ -36,7 +36,7 @@ def classification_metrics(y_true, y_pred, y_score=None) -> dict:
         out["roc_auc"] = 0.5
         out["pr_auc"] = float(np.mean(y_true))
     tn, fp, fn, tp = confusion_matrix(y_true, y_pred, labels=[0, 1]).ravel()
-    out.update({"tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)})
+    out.update({"tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)}) #TN= true negatives, FP=false positives, FN=false negatives, TP=true positives
     return out
 
 
