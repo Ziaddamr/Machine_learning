@@ -26,22 +26,35 @@ def cmd_train(args):
 
 
 def cmd_tune(args):
-    print(
-        f"tune: task={args.task}, model={args.model} - Milestone 2 (not implemented yet)")
-
+    from src.tuning.tune import run_tuning
+    table = run_tuning(args.task)
+    print(table.round(3).to_string(index=False))
 
 def cmd_evaluate(args):
-    """Print saved results; does not retrain anything."""
+    """Print saved baseline and tuned results together; does not retrain anything."""
     from src.config import OUTPUTS_DIR
     import pandas as pd
-    path = OUTPUTS_DIR / "milestone1" / args.task / "baseline_results.csv"
-    if not path.exists():
-        print(
-            f"No results at {path}. Run: python main.py train --task {args.task}")
+
+    tables = []
+    for stage in ["baseline", "tuned"]:
+        for milestone in ["milestone2", "milestone1"]:
+            path = OUTPUTS_DIR / milestone / args.task / f"{stage}_results.csv"
+            if path.exists():
+                print(f"{stage}: {path}")
+                tables.append(pd.read_csv(path))
+                break
+    if not tables:
+        print(f"No results yet. Run: py main.py train --task {args.task}")
         return
-    table = pd.read_csv(path)
+
+    table = pd.concat(tables, ignore_index=True)
     if args.model != "all":
         table = table[table["model"] == args.model]
+
+    if args.task == "regression":
+        table = table.sort_values("val_rmse")
+    elif args.task == "classification":
+        table = table.sort_values("val_f1", ascending=False)
     print(table.round(3).to_string(index=False))
 
 
@@ -96,7 +109,6 @@ def build_parser():
     tune = sub.add_parser("tune", help="Tune a model")
     tune.add_argument(
         "--task", choices=["regression", "classification"], required=True)
-    tune.add_argument("--model", default="all")
     tune.set_defaults(func=cmd_tune)
 
     evaluate = sub.add_parser("evaluate", help="Show saved results")

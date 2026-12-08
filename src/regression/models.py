@@ -1,9 +1,7 @@
 
-from unicodedata import name
-
 from sklearn.dummy import DummyRegressor
 from sklearn.linear_model import LinearRegression
-from sklearn.ensemble import GradientBoostingRegressor, HistGradientBoostingRegressor, RandomForestRegressor
+from sklearn.ensemble import  HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.tree import DecisionTreeRegressor
 
 from src.config import SEED
@@ -34,4 +32,4 @@ def get_models(name="all") -> dict:
 
 def run_baselines(name="all"):
     from src.evaluation.experiment import run_supervised
-    return run_supervised("regression", get_models(name), stage="baseline", plots_for=["linear_regression"])
+    return run_supervised("regression", get_models(name), stage="baseline", plots_for=None)
