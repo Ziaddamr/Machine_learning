@@ -63,7 +63,8 @@ def cmd_final(args):
     run_final(args.task)
 
 def cmd_predict(args):
-    print(f"predict: task={args.task} - Milestone 2 (not implemented yet)")
+    from src.inference.predict import run_cli
+    run_cli()
 
 
 def cmd_cluster(args):
@@ -122,8 +123,6 @@ def build_parser():
     evaluate.set_defaults(func=cmd_evaluate)
 
     predict = sub.add_parser("predict", help="Predict with a saved model")
-    predict.add_argument(
-        "--task", choices=["regression", "classification"], required=True)
     predict.set_defaults(func=cmd_predict)
 
     cluster = sub.add_parser("cluster", help="Clustering analysis")
