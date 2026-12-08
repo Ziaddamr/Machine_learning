@@ -57,6 +57,10 @@ def cmd_evaluate(args):
         table = table.sort_values("val_f1", ascending=False)
     print(table.round(3).to_string(index=False))
 
+def cmd_final(args):
+    """Choose the final model, score the test set once, save it for predict."""
+    from src.evaluation.final import run_final
+    run_final(args.task)
 
 def cmd_predict(args):
     print(f"predict: task={args.task} - Milestone 2 (not implemented yet)")
@@ -129,6 +133,10 @@ def build_parser():
 
     sub.add_parser("milestone1", help="Run every Milestone 1 step").set_defaults(
         func=cmd_milestone1)
+    
+    final = sub.add_parser("final", help="Choose the final model, test it once, save it")
+    final.add_argument("--task", choices=["regression", "classification"], required=True)
+    final.set_defaults(func=cmd_final)
     return parser
 
 
