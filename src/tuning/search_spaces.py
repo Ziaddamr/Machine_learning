@@ -38,3 +38,10 @@ CLASSIFICATION = {
         "class_weight": [None, "balanced"],
     },
 }
+CLUSTERING = {
+    "kmeans": {
+        "n_clusters": list(range(2, 11)),  
+        "init": ["k-means++", "random"],
+        "n_init": [10, 20],
+    },
+}
