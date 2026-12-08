@@ -30,6 +30,7 @@ def cmd_tune(args):
     table = run_tuning(args.task)
     print(table.round(3).to_string(index=False))
 
+
 def cmd_evaluate(args):
     """Print saved baseline and tuned results together; does not retrain anything."""
     from src.config import OUTPUTS_DIR
@@ -87,6 +88,12 @@ def cmd_milestone1(args):
     print(write_summary())
 
 
+def cmd_reduce(args):
+    """PCA explained variance + original vs PCA vs LDA comparison."""
+    from src.features.reduction import run_reduction
+    run_reduction()
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
         description="CSE382 City Hotel ML project")
@@ -129,6 +136,9 @@ def build_parser():
 
     sub.add_parser("milestone1", help="Run every Milestone 1 step").set_defaults(
         func=cmd_milestone1)
+
+    sub.add_parser(
+        "reduce", help="PCA / LDA experiments").set_defaults(func=cmd_reduce)
     return parser
 
 
