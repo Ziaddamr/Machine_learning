@@ -22,14 +22,15 @@ def _json_safe(params: dict) -> dict:
     return {k: (v if isinstance(v, (int, float, str, bool, type(None))) else str(v)) for k, v in params.items()} #if it is simple keep it as it is if it is complex convert it to string so json can handle it
 
 
-def run_supervised(task: str, models: dict, stage: str = "baseline", plots_for=None) -> pd.DataFrame:
+def run_supervised(task: str, models: dict, stage: str = "baseline", plots_for=None,
+                   milestone: str = "milestone2") -> pd.DataFrame:
     """models: {name: unfitted estimator}. Returns a results table (one row per model)."""
     spec = TASKS[task]
     train, val = read_split("train"), read_split("validation")
     X_tr, y_tr = spec["xy"](train)
     X_va, y_va = spec["xy"](val)
 
-    res_dir = out_dir("milestone1", task)
+    res_dir = out_dir(milestone, task)
     art_dir = ARTIFACTS_DIR / task
     art_dir.mkdir(parents=True, exist_ok=True)
     cv = spec["cv"](n_splits=CONFIG["cv"]["n_folds"], shuffle=True, random_state=SEED)
@@ -69,15 +70,16 @@ def run_supervised(task: str, models: dict, stage: str = "baseline", plots_for=N
                                     "onehot_min_frequency": CONFIG["preprocessing"]["onehot_min_frequency"]},
                   "cv": f"{type(cv).__name__}(n_splits={cv.n_splits}, shuffle=True, random_state={SEED})",
                   "seed": SEED}
-        (res_dir / f"{name}_run.json").write_text(json.dumps(record, indent=2, default=float), encoding="utf-8")
+        (res_dir / f"{name}_{stage}_run.json").write_text(json.dumps(record,
+                                                                     indent=2, default=float), encoding="utf-8")
         joblib.dump(pipe, art_dir / f"{name}_{stage}.joblib")
 
         if plots_for is None or name in plots_for:
             if task == "regression":
-                M.plot_regression_diagnostics(y_va, pred, f"{name} ({stage}) - ADR", res_dir / f"{name}_diagnostics.png")
+                M.plot_regression_diagnostics(y_va, pred, f"{name} ({stage}) - ADR", res_dir / f"{name}_{stage}_diagnostics.png")
             else:
-                M.plot_confusion(y_va, pred, f"{name} ({stage}) - validation", res_dir / f"{name}_confusion_matrix.png")
-                M.plot_roc_pr(y_va, score, f"{name} ({stage}) - IsCanceled", res_dir / f"{name}_roc_pr.png")
+                M.plot_confusion(y_va, pred, f"{name} ({stage}) - validation", res_dir / f"{name}_{stage}_confusion_matrix.png")
+                M.plot_roc_pr(y_va, score, f"{name} ({stage}) - IsCanceled", res_dir / f"{name}_{stage}_roc_pr.png")
 
     table = pd.DataFrame(rows)
     table.to_csv(res_dir / f"{stage}_results.csv", index=False)
