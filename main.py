@@ -59,8 +59,15 @@ def cmd_evaluate(args):
     print(table.round(3).to_string(index=False))
 
 
+def cmd_final(args):
+    """Choose the final model, score the test set once, save it for predict."""
+    from src.evaluation.final import run_final
+    run_final(args.task)
+
+
 def cmd_predict(args):
-    print(f"predict: task={args.task} - Milestone 2 (not implemented yet)")
+    from src.inference.predict import run_cli
+    run_cli()
 
 
 def cmd_cluster(args):
@@ -125,8 +132,6 @@ def build_parser():
     evaluate.set_defaults(func=cmd_evaluate)
 
     predict = sub.add_parser("predict", help="Predict with a saved model")
-    predict.add_argument(
-        "--task", choices=["regression", "classification"], required=True)
     predict.set_defaults(func=cmd_predict)
 
     cluster = sub.add_parser("cluster", help="Clustering analysis")
@@ -136,9 +141,15 @@ def build_parser():
 
     sub.add_parser("milestone1", help="Run every Milestone 1 step").set_defaults(
         func=cmd_milestone1)
+    final = sub.add_parser(
+        "final", help="Choose the final model, test it once, save it")
+    final.add_argument(
+        "--task", choices=["regression", "classification"], required=True)
+    final.set_defaults(func=cmd_final)
 
     sub.add_parser(
         "reduce", help="PCA / LDA experiments").set_defaults(func=cmd_reduce)
+
     return parser
 
 
