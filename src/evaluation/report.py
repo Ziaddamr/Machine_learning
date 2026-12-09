@@ -15,10 +15,11 @@ CLU_COLS = {"algorithm": "Algorithm", "k": "k", "n_samples": "Rows", "silhouette
 
 
 def load_table(task: str, cols: dict):
-    path = M1 / task / "baseline_results.csv"
-    if not path.exists():
-        return None
-    return pd.read_csv(path)[list(cols)].rename(columns=cols).round(3)
+    for milestone in ["milestone2", "milestone1"]:
+        path = OUTPUTS_DIR / milestone / task / "baseline_results.csv"
+        if path.exists():
+            return pd.read_csv(path)[list(cols)].rename(columns=cols).round(3)
+    return None
 
 
 def write_summary() -> str:
