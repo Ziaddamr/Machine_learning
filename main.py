@@ -30,6 +30,7 @@ def cmd_tune(args):
     table = run_tuning(args.task)
     print(table.round(3).to_string(index=False))
 
+
 def cmd_evaluate(args):
     """Print saved baseline and tuned results together; does not retrain anything."""
     from src.config import OUTPUTS_DIR
@@ -57,10 +58,12 @@ def cmd_evaluate(args):
         table = table.sort_values("val_f1", ascending=False)
     print(table.round(3).to_string(index=False))
 
+
 def cmd_final(args):
     """Choose the final model, score the test set once, save it for predict."""
     from src.evaluation.final import run_final
     run_final(args.task)
+
 
 def cmd_predict(args):
     from src.inference.predict import run_cli
@@ -90,6 +93,12 @@ def cmd_milestone1(args):
     run_clf()
     run_kmeans_baseline()
     print(write_summary())
+
+
+def cmd_reduce(args):
+    """PCA explained variance + original vs PCA vs LDA comparison."""
+    from src.features.reduction import run_reduction
+    run_reduction()
 
 
 def build_parser():
@@ -132,10 +141,15 @@ def build_parser():
 
     sub.add_parser("milestone1", help="Run every Milestone 1 step").set_defaults(
         func=cmd_milestone1)
-    
-    final = sub.add_parser("final", help="Choose the final model, test it once, save it")
-    final.add_argument("--task", choices=["regression", "classification"], required=True)
+    final = sub.add_parser(
+        "final", help="Choose the final model, test it once, save it")
+    final.add_argument(
+        "--task", choices=["regression", "classification"], required=True)
     final.set_defaults(func=cmd_final)
+
+    sub.add_parser(
+        "reduce", help="PCA / LDA experiments").set_defaults(func=cmd_reduce)
+
     return parser
 
 
