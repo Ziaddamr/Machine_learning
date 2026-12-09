@@ -14,6 +14,7 @@ from src.clustering.baseline import _scores, load_clustering_data ,plot_pca, pro
 from src.config import CONFIG, SEED, out_dir   
 from scipy.cluster.hierarchy import dendrogram, linkage as scipy_linkage
 from src.evaluation.plotting import BLUE, ORANGE, plt, save                       
+from src.tuning.search_spaces import CLUSTERING as SPACES
 
 CFG = CONFIG["clustering"]["agglomerative"]
 
@@ -84,8 +85,9 @@ def tune_agglomerative() -> dict:
     print(f"[clustering] Agglomerative tuning on {len(Z):,} sampled bookings ...", flush=True)
 
     rows = []
-    for linkage in CFG["tune_linkages"]:
-        for k in CFG["tune_k"]:
+    space = SPACES["agglomerative"]
+    for linkage in space["linkage"]:
+        for k in space["n_clusters"]:
             t0 = time.perf_counter()
             labels = AgglomerativeClustering(n_clusters=k, linkage=linkage).fit_predict(Z)
             secs = time.perf_counter() - t0
@@ -120,7 +122,7 @@ def save_agglomerative_tuned(best: dict) -> dict:
               "n_features_after_preprocessing": Z.shape[1], "fit_seconds": round(fit_seconds, 3),
               **_scores(Z, labels),
               "hyperparameters": {"n_clusters": k, "linkage": linkage, "metric": "euclidean"},
-              "search_space": {"n_clusters": CFG["tune_k"], "linkage": CFG["tune_linkages"]},
+              "search_space": {"n_clusters": SPACES["agglomerative"]["n_clusters"], "linkage": SPACES["agglomerative"]["linkage"]},
               "selection_rule": f"highest silhouette, Davies-Bouldin as tie-break, "
                                 f"every cluster >= {CFG['min_cluster_share']:.0%} of the sample",
               "sampling": {"sample_size": len(Z), "random_state": SEED}}

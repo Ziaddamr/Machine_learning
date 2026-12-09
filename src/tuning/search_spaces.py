@@ -40,8 +40,12 @@ CLASSIFICATION = {
 }
 CLUSTERING = {
     "kmeans": {
-        "n_clusters": list(range(2, 11)),  
+        "n_clusters": list(range(2, 11)),
         "init": ["k-means++", "random"],
         "n_init": [10, 20],
+    },
+    "agglomerative": {
+        "n_clusters": list(range(2, 9)),
+        "linkage": ["ward", "complete", "average"],
     },
 }

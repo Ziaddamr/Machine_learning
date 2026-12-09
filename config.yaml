@@ -30,6 +30,4 @@ clustering:
     sample_size: 10000
     baseline_k: 4          
     baseline_linkage: ward  
-    tune_k: [2, 3, 4, 5, 6, 7, 8]
-    tune_linkages: [ward, complete, average]
     min_cluster_share: 0.01   # every cluster must hold >= 1% of the sample to be selectable 
