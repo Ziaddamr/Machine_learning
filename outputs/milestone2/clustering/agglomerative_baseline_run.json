@@ -1,0 +1,21 @@
+{
+  "algorithm": "agglomerative",
+  "stage": "baseline",
+  "k": 4,
+  "n_samples": 10000,
+  "n_features_after_preprocessing": 19,
+  "fit_seconds": 3.856,
+  "silhouette": 0.21134727456964997,
+  "davies_bouldin": 1.4117525064972105,
+  "calinski_harabasz": 2724.610266942781,
+  "hyperparameters": {
+    "n_clusters": 4,
+    "linkage": "ward",
+    "metric": "euclidean"
+  },
+  "sampling": {
+    "sample_size": 10000,
+    "random_state": 42,
+    "note": "seeded random subset; preprocessing fitted on all rows"
+  }
+}

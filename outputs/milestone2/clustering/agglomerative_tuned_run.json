@@ -1,0 +1,37 @@
+{
+  "algorithm": "agglomerative",
+  "stage": "tuned",
+  "k": 3,
+  "n_samples": 10000,
+  "n_features_after_preprocessing": 19,
+  "fit_seconds": 2.318,
+  "silhouette": 0.43615524522927807,
+  "davies_bouldin": 0.9194346574170723,
+  "calinski_harabasz": 2871.300860759855,
+  "hyperparameters": {
+    "n_clusters": 3,
+    "linkage": "ward",
+    "metric": "euclidean"
+  },
+  "search_space": {
+    "n_clusters": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "linkage": [
+      "ward",
+      "complete",
+      "average"
+    ]
+  },
+  "selection_rule": "highest silhouette, Davies-Bouldin as tie-break, every cluster >= 1% of the sample",
+  "sampling": {
+    "sample_size": 10000,
+    "random_state": 42
+  }
+}

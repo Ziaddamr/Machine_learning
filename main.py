@@ -71,6 +71,12 @@ def cmd_predict(args):
 
 
 def cmd_cluster(args):
+    if args.algorithm == "agglomerative":
+        from src.clustering.agglomerative import run_agglomerative
+        out = run_agglomerative()
+        print(out["comparison"].round(3).to_string(index=False))
+        print(out["tuned_profile"].to_string(index=False))
+        return
     if args.algorithm != "kmeans":
         print(f"cluster: {args.algorithm} - Milestone 2 (not implemented yet)")
         return

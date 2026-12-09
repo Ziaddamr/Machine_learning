@@ -126,7 +126,7 @@ def plot_k_scan(scan, chosen_k, path):
     return save(fig, path)
 
 
-def plot_pca(Z, labels, k, path, n_points=8000):
+def plot_pca(Z, labels, k, path, n_points=8000, name="K-Means"):
     pca = PCA(n_components=2, random_state=SEED).fit(Z)
     rng = np.random.default_rng(SEED)
     idx = rng.choice(len(Z), size=min(n_points, len(Z)), replace=False)
@@ -140,7 +140,7 @@ def plot_pca(Z, labels, k, path, n_points=8000):
     ax.set_xlabel(f"PC1 ({ev[0]:.0%} of variance)")
     ax.set_ylabel(f"PC2 ({ev[1]:.0%} of variance)")
     ax.legend(markerscale=2.5, loc="best")
-    ax.set_title(f"K-Means (k={k}) clusters in PCA 2-D projection\n(random sample of {len(idx):,} bookings)")
+    ax.set_title(f"{name} (k={k}) clusters in PCA 2-D projection\n(random sample of {len(idx):,} bookings)")
     return save(fig, path)
 
 
