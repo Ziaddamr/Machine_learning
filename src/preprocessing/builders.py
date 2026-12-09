@@ -43,10 +43,16 @@ def build_preprocessor(numeric, categorical, scale=True, log_cols=None) -> Colum
     return ColumnTransformer(transformers, remainder="drop", verbose_feature_names_out=False)
 
 
-def build_pipeline(task: str, estimator, scale=True) -> Pipeline:
+def build_pipeline(task: str, estimator, scale=True, reducer=None) -> Pipeline:
     numeric, categorical = FEATURES[task]
-    return Pipeline([
+
+    steps = [
         ("prepare", FunctionTransformer(prepare)),
         ("preprocess", build_preprocessor(numeric, categorical, scale=scale)),
-        ("model", estimator),
-    ])
+    ]
+
+    if reducer is not None:
+        steps.append(("reduce", reducer))
+
+    steps.append(("model", estimator))
+    return Pipeline(steps)
