@@ -1,37 +1,25 @@
 {
-  "task": "classification",
-  "model": "dummy_most_frequent",
+  "task": "regression",
+  "model": "dummy_mean",
   "stage": "baseline",
   "n_train": 33946,
   "n_validation": 8487,
-  "n_features_after_preprocessing": 81,
-  "fit_seconds": 0.484,
-  "cv_accuracy_mean": 0.6979614689013307,
-  "cv_accuracy_std": 6.689765271328324e-05,
-  "cv_precision_mean": 0.0,
-  "cv_precision_std": 0.0,
-  "cv_recall_mean": 0.0,
-  "cv_recall_std": 0.0,
-  "cv_f1_mean": 0.0,
-  "cv_f1_std": 0.0,
-  "cv_roc_auc_mean": 0.5,
-  "cv_roc_auc_std": 0.0,
-  "cv_pr_auc_mean": 0.3020385310986693,
-  "cv_pr_auc_std": 6.689765271330575e-05,
-  "val_accuracy": 0.6978908919523977,
-  "val_precision": 0.0,
-  "val_recall": 0.0,
-  "val_f1": 0.0,
-  "val_roc_auc": 0.5,
-  "val_pr_auc": 0.3021091080476022,
-  "val_tn": 5923,
-  "val_fp": 0,
-  "val_fn": 2564,
-  "val_tp": 0,
+  "n_features_after_preprocessing": 80,
+  "fit_seconds": 1.079,
+  "cv_mae_mean": 31.49296316944749,
+  "cv_mae_std": 0.584418244232608,
+  "cv_rmse_mean": 41.36250391659194,
+  "cv_rmse_std": 0.8709109761539826,
+  "cv_r2_mean": -0.00020354881816735392,
+  "cv_r2_std": 0.00019836905029062542,
+  "val_mae": 31.7578391663175,
+  "val_mse": 1775.7188772485033,
+  "val_rmse": 42.13927950556943,
+  "val_r2": -9.783362743487345e-06,
   "hyperparameters": {
     "constant": null,
-    "random_state": null,
-    "strategy": "most_frequent"
+    "quantile": null,
+    "strategy": "mean"
   },
   "numeric_features": [
     "LeadTime",
@@ -45,8 +33,7 @@
     "IsRepeatedGuest",
     "PreviousCancellations",
     "PreviousBookingsNotCanceled",
-    "DaysInWaitingList",
-    "ADR"
+    "DaysInWaitingList"
   ],
   "categorical_features": [
     "ArrivalDateMonth",
@@ -72,6 +59,6 @@
     "categorical": "mode impute -> one-hot",
     "onehot_min_frequency": 0.01
   },
-  "cv": "StratifiedKFold(n_splits=5, shuffle=True, random_state=42)",
+  "cv": "KFold(n_splits=5, shuffle=True, random_state=42)",
   "seed": 42
 }

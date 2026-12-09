@@ -5,7 +5,7 @@
   "n_train": 33946,
   "n_validation": 8487,
   "n_features_after_preprocessing": 81,
-  "fit_seconds": 0.478,
+  "fit_seconds": 0.551,
   "cv_accuracy_mean": 0.6979614689013307,
   "cv_accuracy_std": 6.689765271328324e-05,
   "cv_precision_mean": 0.0,
