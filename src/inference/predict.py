@@ -40,7 +40,7 @@ def predict_booking(booking):
     row["ADR"] = adr
     classifier = load_model("classification")
     cancel_prob = float(classifier.predict_proba(row)[0, 1])
-    will_cancel = int(classifier.predict(row)[0])
+    will_cancel = int(cancel_prob > 0.5)
 
     return {"adr": adr, "cancel_probability": cancel_prob, "will_cancel": will_cancel}
 
