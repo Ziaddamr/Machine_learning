@@ -1,0 +1,5 @@
+{
+  "rule": "smallest n with cumulative explained variance >= 0.95",
+  "regression": 34,
+  "classification": 34
+}
