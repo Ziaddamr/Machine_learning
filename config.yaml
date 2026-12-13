@@ -30,4 +30,12 @@ clustering:
     sample_size: 10000
     baseline_k: 4          
     baseline_linkage: ward  
-    min_cluster_share: 0.01   # every cluster must hold >= 1% of the sample to be selectable 
+    min_cluster_share: 0.01    # every cluster must hold >= 1% of the sample to be selectable
+  gmm:
+    baseline_k: 4              # same k as the K-Means baseline, for a fair comparison
+    covariance_type: full      # each cluster gets its own freely shaped ellipse
+    n_init: 5                  # number of K-Means-initialised restarts; keep the best
+    max_iter: 200              # max E+M rounds
+    tol: 1.0e-3                # stop when log-likelihood improves less than this
+    reg_covar: 1.0e-6          # tiny value added to the covariance diagonal
+    min_cluster_share: 0.01    # every cluster must hold >= 1% of bookings to be selectable

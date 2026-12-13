@@ -48,4 +48,8 @@ CLUSTERING = {
         "n_clusters": list(range(2, 9)),
         "linkage": ["ward", "complete", "average"],
     },
+    "gmm": {
+        "n_components": list(range(2, 9)),
+        "covariance_type": ["full", "tied", "diag", "spherical"],
+    },
 }
