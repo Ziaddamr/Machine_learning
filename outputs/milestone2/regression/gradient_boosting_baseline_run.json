@@ -2,10 +2,12 @@
   "task": "regression",
   "model": "gradient_boosting",
   "stage": "baseline",
+  "representation": "original",
   "n_train": 33946,
   "n_validation": 8487,
   "n_features_after_preprocessing": 80,
-  "fit_seconds": 6.96,
+  "n_features_into_model": 80,
+  "fit_seconds": 7.376,
   "cv_mae_mean": 11.293532577875983,
   "cv_mae_std": 0.16743752205376555,
   "cv_rmse_mean": 17.932830419409797,
@@ -16,6 +18,11 @@
   "val_mse": 316.642300111559,
   "val_rmse": 17.79444576578768,
   "val_r2": 0.821680446158974,
+  "train_mae": 10.706407357338115,
+  "train_mse": 279.0197512277571,
+  "train_rmse": 16.703884315564363,
+  "train_r2": 0.8369730312163763,
+  "overfit_gap": 1.0905614502233156,
   "hyperparameters": {
     "categorical_features": "from_dtype",
     "early_stopping": "auto",
@@ -39,6 +46,7 @@
     "verbose": 0,
     "warm_start": false
   },
+  "reducer": null,
   "numeric_features": [
     "LeadTime",
     "ArrivalDateYear",

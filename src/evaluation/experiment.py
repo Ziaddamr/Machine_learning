@@ -58,10 +58,15 @@ def run_supervised(task: str, models: dict, stage: str = "baseline", plots_for=N
         if task == "regression":
             pred = pipe.predict(X_va)
             val_metrics = M.regression_metrics(y_va, pred)
+            train_metrics = M.regression_metrics(y_tr, pipe.predict(X_tr))
+            gap = val_metrics["rmse"] - train_metrics["rmse"]   # how much worse on new data
         else:
             pred = pipe.predict(X_va)
             score = pipe.predict_proba(X_va)[:, 1]
             val_metrics = M.classification_metrics(y_va, pred, score)
+            train_metrics = M.classification_metrics(
+                y_tr, pipe.predict(X_tr), pipe.predict_proba(X_tr)[:, 1])
+            gap = train_metrics["f1"] - val_metrics["f1"]       # how much worse on new data
 
         n_features = len(
             pipe.named_steps["preprocess"].get_feature_names_out())
@@ -71,7 +76,9 @@ def run_supervised(task: str, models: dict, stage: str = "baseline", plots_for=N
                "n_features_after_preprocessing": n_features, "n_features_into_model": n_model_features,
                "fit_seconds": round(fit_seconds, 3),
                **M.summarise_cv(cv_res, spec["scoring"]),
-               **{f"val_{k}": v for k, v in val_metrics.items()}}
+               **{f"val_{k}": v for k, v in val_metrics.items()},
+               **{f"train_{k}": v for k, v in train_metrics.items()},
+               "overfit_gap": gap}
         rows.append(row)
 
         record = {**row, "hyperparameters": _json_safe(estimator.get_params()),

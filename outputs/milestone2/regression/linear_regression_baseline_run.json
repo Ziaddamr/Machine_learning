@@ -2,10 +2,12 @@
   "task": "regression",
   "model": "linear_regression",
   "stage": "baseline",
+  "representation": "original",
   "n_train": 33946,
   "n_validation": 8487,
   "n_features_after_preprocessing": 80,
-  "fit_seconds": 1.58,
+  "n_features_into_model": 80,
+  "fit_seconds": 1.157,
   "cv_mae_mean": 15.647685085696779,
   "cv_mae_std": 0.2006078260330987,
   "cv_rmse_mean": 22.81422281393813,
@@ -16,6 +18,11 @@
   "val_mse": 516.2470606473579,
   "val_rmse": 22.7210708516865,
   "val_r2": 0.7092714855407991,
+  "train_mae": 15.594802726508199,
+  "train_mse": 517.1829756221774,
+  "train_rmse": 22.741657275189453,
+  "train_r2": 0.697817905538328,
+  "overfit_gap": -0.020586423502955142,
   "hyperparameters": {
     "copy_X": true,
     "fit_intercept": true,
@@ -23,6 +30,7 @@
     "positive": false,
     "tol": 1e-06
   },
+  "reducer": null,
   "numeric_features": [
     "LeadTime",
     "ArrivalDateYear",

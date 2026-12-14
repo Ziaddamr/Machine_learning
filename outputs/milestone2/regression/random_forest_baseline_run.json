@@ -2,10 +2,12 @@
   "task": "regression",
   "model": "random_forest",
   "stage": "baseline",
+  "representation": "original",
   "n_train": 33946,
   "n_validation": 8487,
   "n_features_after_preprocessing": 80,
-  "fit_seconds": 70.911,
+  "n_features_into_model": 80,
+  "fit_seconds": 32.953,
   "cv_mae_mean": 9.67449384298553,
   "cv_mae_std": 0.16143376389150774,
   "cv_rmse_mean": 17.474362021928336,
@@ -16,6 +18,11 @@
   "val_mse": 293.410610890772,
   "val_rmse": 17.12923264162093,
   "val_r2": 0.8347635511495723,
+  "train_mae": 3.5704527050331083,
+  "train_mse": 45.64279648438133,
+  "train_rmse": 6.75594526949274,
+  "train_r2": 0.9733316128162461,
+  "overfit_gap": 10.37328737212819,
   "hyperparameters": {
     "bootstrap": true,
     "ccp_alpha": 0.0,
@@ -36,6 +43,7 @@
     "verbose": 0,
     "warm_start": false
   },
+  "reducer": null,
   "numeric_features": [
     "LeadTime",
     "ArrivalDateYear",
