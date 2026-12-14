@@ -27,6 +27,7 @@ with models_tab:
         "classification": [("val_f1", "Val F1", ".3f", False),
                            ("val_precision", "Precision", ".3f", False),
                            ("val_recall", "Recall", ".3f", False),
+                           ("val_accuracy", "Accuracy", ".3f", False),
                            ("val_roc_auc", "ROC AUC", ".3f", False)],
     }
 
@@ -46,7 +47,7 @@ with models_tab:
         row = table[(table["model"] == name) & (table["stage"] == stage)].iloc[0]
         baseline = table[(table["model"] == name) & (table["stage"] == "baseline")]
 
-        for card, (column, label, fmt, lower) in zip(st.columns(4), CARDS[task]):
+        for card, (column, label, fmt, lower) in zip(st.columns(len(CARDS[task])), CARDS[task]):
             delta = None
             if stage == "tuned" and not baseline.empty:
                 change = row[column] - baseline.iloc[0][column]
