@@ -1,0 +1,50 @@
+{
+  "task": "classification",
+  "model": "gradient_boosting",
+  "stage": "tuned",
+  "selection_rule": "best val_f1 on validation; models within 0.005 of the best are tied, and the smallest train-validation gap wins",
+  "validation_score": 0.6587082950719314,
+  "overfit_gap": 0.0314106123474356,
+  "fit_on": "train + validation",
+  "n_fit": 42433,
+  "n_test": 10609,
+  "test_metrics": {
+    "accuracy": 0.7377698180789896,
+    "precision": 0.5421831267493002,
+    "recall": 0.846441947565543,
+    "f1": 0.6609797708993419,
+    "roc_auc": 0.8485204812350531,
+    "pr_auc": 0.7009492505027785,
+    "tn": 5115,
+    "fp": 2290,
+    "fn": 492,
+    "tp": 2712
+  },
+  "numeric_features": [
+    "LeadTime",
+    "ArrivalDateYear",
+    "ArrivalDateDayOfMonth",
+    "StaysInWeekendNights",
+    "TotalNights",
+    "TotalGuests",
+    "Children",
+    "Babies",
+    "IsRepeatedGuest",
+    "PreviousCancellations",
+    "PreviousBookingsNotCanceled",
+    "DaysInWaitingList",
+    "ADR"
+  ],
+  "categorical_features": [
+    "ArrivalDateMonth",
+    "Meal",
+    "Country",
+    "MarketSegment",
+    "DistributionChannel",
+    "ReservedRoomType",
+    "DepositType",
+    "Agent",
+    "Company",
+    "CustomerType"
+  ]
+}

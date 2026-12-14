@@ -1,0 +1,43 @@
+{
+  "task": "regression",
+  "model": "gradient_boosting",
+  "stage": "tuned",
+  "selection_rule": "best val_rmse on validation; models within 0.1 of the best are tied, and the smallest train-validation gap wins",
+  "validation_score": 16.10318209066153,
+  "overfit_gap": 3.5810860517595646,
+  "fit_on": "train + validation",
+  "n_fit": 42433,
+  "n_test": 10609,
+  "test_metrics": {
+    "mae": 9.210349409915928,
+    "mse": 224.16748051571204,
+    "rmse": 14.972223632971557,
+    "r2": 0.865771508822413
+  },
+  "numeric_features": [
+    "LeadTime",
+    "ArrivalDateYear",
+    "ArrivalDateDayOfMonth",
+    "StaysInWeekendNights",
+    "TotalNights",
+    "TotalGuests",
+    "Children",
+    "Babies",
+    "IsRepeatedGuest",
+    "PreviousCancellations",
+    "PreviousBookingsNotCanceled",
+    "DaysInWaitingList"
+  ],
+  "categorical_features": [
+    "ArrivalDateMonth",
+    "Meal",
+    "Country",
+    "MarketSegment",
+    "DistributionChannel",
+    "ReservedRoomType",
+    "DepositType",
+    "Agent",
+    "Company",
+    "CustomerType"
+  ]
+}

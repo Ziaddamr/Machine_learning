@@ -1,4 +1,5 @@
 """Streamlit interface: predict ADR and cancellation for one new booking."""
+import json
 import time
 import calendar
 import streamlit as st
@@ -42,7 +43,9 @@ with models_tab:
         best_word = "lowest" if rule["lower_is_better"] else "highest"
 
         st.subheader(LABELS[task])
-        st.caption(f"Selected: {name} ({stage}), {best_word} {rule['metric']} on validation")
+        st.caption(f"Selected: {name} ({stage}). Rule: {best_word} {rule['metric']} on validation; "
+                   f"models within {rule['tie']} of the best are tied, and the smallest "
+                   f"train-validation gap wins.")
 
         row = table[(table["model"] == name) & (table["stage"] == stage)].iloc[0]
         baseline = table[(table["model"] == name) & (table["stage"] == "baseline")]
@@ -54,6 +57,39 @@ with models_tab:
                 delta = f"{change:+{fmt}} vs baseline"
             card.metric(label, f"{row[column]:{fmt}}", delta=delta,
                         delta_color="inverse" if lower else "normal")
+                    # final test-set result (scored once by `py main.py final`)
+        final_path = OUTPUTS_DIR / "milestone2" / task / "final_test_results.json"
+        if final_path.exists():
+            final = json.loads(final_path.read_text(encoding="utf-8"))
+            test = final["test_metrics"]
+            st.markdown(f"**Test set (final, {final['n_test']:,} unseen bookings)**")
+            for card, (column, label, fmt, lower) in zip(st.columns(len(CARDS[task])), CARDS[task]):
+                key = column.replace("val_", "")
+                if key in test:
+                    change = test[key] - row[column]
+                    card.metric(label.replace("Val ", "Test "), f"{test[key]:{fmt}}",
+                                delta=f"{change:+{fmt}} vs validation",
+                                delta_color="inverse" if lower else "normal")
+        else:
+            st.info(f"No test result yet. Run: py main.py final --task {task}")
+                    # overfitting meter: same model scored on its own training data vs new data
+        metric_col = rule["metric"]                       # val_rmse or val_f1
+        train_col = metric_col.replace("val_", "train_")  # train_rmse or train_f1
+        if "overfit_gap" in row:
+            gap = row["overfit_gap"]
+            if task == "regression":
+                ok = gap / row[metric_col] <= 0.25        # validation error at most 25% above train
+            else:
+                ok = gap <= 0.05                          # F1 drops by at most 0.05 on new data
+            st.markdown("**Overfitting check (train vs validation)**")
+            c1, c2, c3 = st.columns(3)
+            c1.metric(f"Train {metric_col[4:].upper()}", f"{row[train_col]:.3f}")
+            c2.metric(f"Validation {metric_col[4:].upper()}", f"{row[metric_col]:.3f}")
+            c3.metric("Gap", f"{gap:.3f}")
+            if ok:
+                st.success("Small gap: the model performs about as well on new data as on its training data.")
+            else:
+                st.warning("Large gap: the model does much better on its training data (overfitting).")
 
         in_use = model_path(task).name
         if in_use not in ("final_model.joblib", f"{name}_{stage}.joblib"):
@@ -62,7 +98,8 @@ with models_tab:
 
         # all models, best first; the selected one highlighted
         metric, lower_first = str(rule["metric"]), bool(rule["lower_is_better"])
-        shown = ["model", "stage"] + [column for column, *_ in CARDS[task]]
+        shown = (["model", "stage"] + [column for column, *_ in CARDS[task]]
+                 + [c for c in (train_col, "overfit_gap") if c in table.columns])
         ranked = (table.loc[~table["model"].str.startswith("dummy")]
                   .sort_values(metric, ascending=lower_first)[shown]
                   .reset_index(drop=True))
@@ -73,7 +110,9 @@ with models_tab:
             return [colour] * len(row)
 
         styled = ranked.style.apply(highlight, axis=1)
-        for column, _, fmt, _ in CARDS[task]:
+        for column in (train_col, "overfit_gap"):
+            if column in ranked.columns:
+                styled = styled.format("{:.3f}", subset=[column])
             styled = styled.format(f"{{:{fmt}}}", subset=[column])
         st.dataframe(styled, hide_index=True)
 

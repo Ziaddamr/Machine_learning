@@ -77,6 +77,12 @@ def cmd_cluster(args):
         print(out["comparison"].round(3).to_string(index=False))
         print(out["tuned_profile"].to_string(index=False))
         return
+    if args.algorithm == "gmm":
+        from src.clustering.gmm import run_gmm_all
+        out = run_gmm_all()
+        print(out["comparison"].round(3).to_string(index=False))
+        print(out["tuned"]["profile"].to_string(index=False))
+        return
     if args.algorithm != "kmeans":
         print(f"cluster: {args.algorithm} - Milestone 2 (not implemented yet)")
         return
@@ -85,6 +91,14 @@ def cmd_cluster(args):
     print(json.dumps({k: v for k, v in out["result"].items(
     ) if not isinstance(v, (dict, list))}, indent=2))
     print(out["profile"].to_string(index=False))
+    from src.tuning import tune_clustering as T
+    df, Z = T.get_clustering_matrix()
+    results = T.search_kmeans(Z)
+    best = T.choose_best(results)
+    T.save_best_settings(best, results)
+    df, Z, labels, best, scores, fit_seconds = T.run_kmeans_tuned()
+    print(T.describe_tuned(df, Z, labels, best).to_string(index=False))
+    print(T.compare_baseline_tuned(best, scores, fit_seconds).to_string(index=False))
 
 
 def cmd_milestone1(args):
@@ -142,7 +156,7 @@ def build_parser():
 
     cluster = sub.add_parser("cluster", help="Clustering analysis")
     cluster.add_argument(
-        "--algorithm", choices=["kmeans", "agglomerative", "dbscan", "gmm"], default="kmeans")
+        "--algorithm", choices=["kmeans", "agglomerative", "gmm"], default="kmeans")
     cluster.set_defaults(func=cmd_cluster)
 
     sub.add_parser("milestone1", help="Run every Milestone 1 step").set_defaults(

@@ -12,10 +12,11 @@ from src.preprocessing.splits import read_split
 from src.regression.models import BASELINE_MODELS as REGRESSION_MODELS
 from src.classification.models import BASELINE_MODELS as CLASSIFICATION_MODELS
 
-# Selection rule: best validation score among all baseline and tuned models
+# Selection rule: best validation score among all baseline and tuned models.
+# Models within `tie` of the best count as equal; then the smallest train-validation gap wins.
 RULES = {
-    "regression": {"metric": "val_rmse", "lower_is_better": True},
-    "classification": {"metric": "val_f1", "lower_is_better": False},
+    "regression": {"metric": "val_rmse", "lower_is_better": True, "tie": 0.1},
+    "classification": {"metric": "val_f1", "lower_is_better": False, "tie": 0.005},
 }
 def read_results(task):
     tables = []
@@ -33,7 +34,9 @@ def choose_model(task):
     table = read_results(task)
     table = table[~table["model"].str.startswith("dummy")]   # dummy models are only a reference point
     table = table.sort_values(rule["metric"], ascending=rule["lower_is_better"])
-    best = table.iloc[0]
+    best_score = table.iloc[0][rule["metric"]]
+    close = table[(table[rule["metric"]] - best_score).abs() <= rule["tie"]]
+    best = close.sort_values("overfit_gap").iloc[0] 
     return best["model"], best["stage"], best[rule["metric"]]
 
 def build_model(task, model_name, stage):
@@ -74,11 +77,14 @@ def run_final(task):
                       res_dir / "final_test_roc_pr.png")
 
     numeric, categorical = FEATURES[task]
+    results = read_results(task)
+    chosen = results[(results["model"] == model_name) & (results["stage"] == stage)].iloc[0]
     info = {
         "task": task, "model": model_name, "stage": stage,
-        "selection_rule": f"best {rule['metric']} on validation "
-                          f"({'lowest' if rule['lower_is_better'] else 'highest'})",
+        "selection_rule": f"best {rule['metric']} on validation; models within {rule['tie']} "
+                          f"of the best are tied, and the smallest train-validation gap wins",
         "validation_score": float(val_score),
+        "overfit_gap": float(chosen["overfit_gap"]),
         "fit_on": "train + validation", "n_fit": len(X_fit), "n_test": len(X_test),
         "test_metrics": test_metrics,
         "numeric_features": numeric, "categorical_features": categorical,

@@ -1,0 +1,40 @@
+{
+  "algorithm": "gmm",
+  "stage": "baseline",
+  "k": 4,
+  "n_samples": 53042,
+  "n_features_after_preprocessing": 19,
+  "fit_seconds": 11.052,
+  "silhouette": 0.13555021515585097,
+  "davies_bouldin": 2.061745271946709,
+  "calinski_harabasz": 6922.303823464272,
+  "bic": -6832546.323511656,
+  "aic": -6839995.669710818,
+  "avg_log_likelihood": 64.49298357632459,
+  "converged": true,
+  "n_iter": 11,
+  "mean_max_proba": 0.9999932927028053,
+  "hyperparameters": {
+    "n_components": 4,
+    "covariance_type": "full",
+    "init_params": "kmeans",
+    "n_init": 5,
+    "max_iter": 200,
+    "tol": 0.001,
+    "reg_covar": 1e-06,
+    "random_state": 42
+  },
+  "numeric_features": [
+    "LeadTime",
+    "TotalNights",
+    "TotalGuests",
+    "Children",
+    "ADR",
+    "IsRepeatedGuest"
+  ],
+  "categorical_features": [
+    "MarketSegment",
+    "CustomerType",
+    "DepositType"
+  ]
+}
