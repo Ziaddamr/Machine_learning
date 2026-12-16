@@ -101,8 +101,6 @@ def run_kmeans_baseline(k=None) -> dict:
 
 
 def preliminary_k_scan(Z) -> pd.DataFrame:
-    """Quick look at k = 2..8 with internal criteria only (elbow, silhouette, DB).
-    Proper optimisation of K-Means + the other algorithms is Milestone 2."""
     rows = []
     for k in CFG["k_scan"]:
         km = KMeans(n_clusters=k, n_init=10, random_state=SEED).fit(Z)

@@ -2,7 +2,7 @@
 import json
 import time
 import calendar
-import streamlit as st
+import streamlit as st  # pyright: ignore[reportMissingImports]
 
 from src.inference.predict import (QUESTIONS, TEXT_COLUMNS, load_model,
                                    model_path, predict_booking)
