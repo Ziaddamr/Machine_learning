@@ -83,9 +83,6 @@ def cmd_cluster(args):
         print(out["comparison"].round(3).to_string(index=False))
         print(out["tuned"]["profile"].to_string(index=False))
         return
-    if args.algorithm != "kmeans":
-        print(f"cluster: {args.algorithm} - Milestone 2 (not implemented yet)")
-        return
     from src.clustering.baseline import run_kmeans_baseline
     out = run_kmeans_baseline()
     print(json.dumps({k: v for k, v in out["result"].items(
