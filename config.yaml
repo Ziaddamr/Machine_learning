@@ -23,13 +23,14 @@ preprocessing:
   log_transform: [LeadTime, DaysInWaitingList, PreviousCancellations, PreviousBookingsNotCanceled, TotalNights]
 
 clustering:
-  baseline_k: 4                 
-  k_scan: [2, 3, 4, 5, 6, 7, 8] 
-  silhouette_sample_size: 10000 
+  kmeans:
+    baseline_k: 4
+    k_scan: [2, 3, 4, 5, 6, 7, 8]
+    silhouette_sample_size: 10000
   agglomerative:
     sample_size: 10000
-    baseline_k: 4          
-    baseline_linkage: ward  
+    baseline_k: 4
+    baseline_linkage: ward
     min_cluster_share: 0.01    # every cluster must hold >= 1% of the sample to be selectable
   gmm:
     baseline_k: 4              # same k as the K-Means baseline, for a fair comparison
