@@ -11,13 +11,13 @@ from src.config import ARTIFACTS_DIR, SEED, out_dir
 from src.tuning.search_spaces import CLUSTERING
 
 def get_clustering_matrix():
-    df, X = load_clustering_data()
+    df, X = load_clustering_data()    # same cleaned data as the baseline
     pipe = build_kmeans_pipeline(4)
-    Z = pipe[:-1].fit_transform(X)
+    Z = pipe[:-1].fit_transform(X)   # run ONLY prepare + preprocess → 19 scaled columns
     return df, Z
 
 
-def get_combinations():
+def get_combinations():   #list all 36 combinations 
     return list(ParameterGrid(CLUSTERING["kmeans"]))
 
 
@@ -47,17 +47,17 @@ def search_kmeans(Z):
         rows.append(row)
         print(row)
 
-    results = pd.DataFrame(rows)
+    results = pd.DataFrame(rows) #all combinations + their scores
     results.to_csv(out_dir("milestone2", "clustering") / "kmeans_search_results.csv", index=False)
     return results
 
 
-def choose_best(results):
+def choose_best(results):    # choose the best combination based on silhouette, then Davies-Bouldin, then fit time
     ranked = results.sort_values(
         by=["silhouette", "davies_bouldin", "fit_seconds"],
-        ascending=[False, True, True],
+        ascending=[False, True, True], #false means higher is better for silhouette, true means lower is better for Davies-Bouldin and fit time
     )
-    best = ranked.iloc[0]
+    best = ranked.iloc[0]  # take the TOP row after sorting //combo 
     return {
         "n_clusters": int(best["n_clusters"]),
         "init": best["init"],
@@ -68,7 +68,7 @@ def choose_best(results):
 def save_best_settings(best, results):
     best_row = results[(results["n_clusters"] == best["n_clusters"]) &
                        (results["init"] == best["init"]) &
-                       (results["n_init"] == best["n_init"])].iloc[0]
+                       (results["n_init"] == best["n_init"])].iloc[0]  # combination row with scores
     info = {
         "algorithm": "kmeans",
         "search_space": CLUSTERING["kmeans"],
@@ -85,8 +85,8 @@ def save_best_settings(best, results):
 
 def load_best_settings():
     path = out_dir("milestone2", "clustering") / "kmeans_best_settings.json"
-    info = json.loads(path.read_text(encoding="utf-8"))
-    return info["best_settings"]
+    info = json.loads(path.read_text(encoding="utf-8"))   # read kmeans_best_settings.json
+    return info["best_settings"]               # → {"n_clusters": 3, "init": "k-means++", "n_init": 10}
 
 
 def run_kmeans_tuned():
