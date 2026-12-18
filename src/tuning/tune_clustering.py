@@ -133,7 +133,7 @@ def describe_interpretation_k(df, X, best, k=None):
     info = {"k": k, "purpose": "interpretation only, not the selected model",
             **{key: float(v) for key, v in _scores(Z, labels).items()}}
     (res_dir / f"kmeans_k{k}_scores.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
-    plot_pca(Z, labels, k, res_dir / f"kmeans_k{k}_pca_2d.png", name=f"K-Means (k = {k}, interpretation)")
+    plot_pca(Z, labels, k, res_dir / f"kmeans_k{k}_pca_2d.png", name="K-Means interpretation view")
     return profile
 
 def compare_baseline_tuned(best, scores, fit_seconds):
