@@ -13,7 +13,7 @@ from src.tuning.search_spaces import CLUSTERING
 def get_clustering_matrix():
     df, X = load_clustering_data()    # same cleaned data as the baseline
     pipe = build_kmeans_pipeline(4)
-    Z = pipe[:-1].fit_transform(X)   # run ONLY prepare + preprocess → 19 scaled columns
+    Z = pipe[:-1].fit_transform(X)   # run ONLY prepare + preprocess → 20 scaled columns
     return df, Z
 
 

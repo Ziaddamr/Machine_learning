@@ -21,10 +21,10 @@ from src.preprocessing.cleaning import drop_invalid_rows
 CFG = CONFIG["clustering"]["kmeans"]
 
 
-def _scores(Z, labels) -> dict:   #Z is the data after preprocessing (the 19 scaled columns)
+def _scores(Z, labels) -> dict:   #Z is the data after preprocessing (the 20 scaled columns)
     return {
         "silhouette": float(silhouette_score(Z, labels, sample_size=min(CFG["silhouette_sample_size"], len(Z)), random_state=SEED)),
-        # is each point closer to its own cluster than to others? (higher better)
+        # is each point closer to its own cluster than to nearest other cluster? (higher better)
         "davies_bouldin": float(davies_bouldin_score(Z, labels)), # how much clusters overlap their closest neighbor (lower better)
         "calinski_harabasz": float(calinski_harabasz_score(Z, labels)), # between-cluster spread / within-cluster spread (higher better)
     }
@@ -41,7 +41,7 @@ def build_kmeans_pipeline(k: int) -> Pipeline:
     return Pipeline([
         ("prepare", FunctionTransformer(prepare)), # fill missing Children, create TotalNights/TotalGuests
         ("preprocess", build_preprocessor(CLUSTERING_NUMERIC, CLUSTERING_CATEGORICAL)),  # scale numeric, one-hot categorical -> 19 cols
-        ("model", KMeans(n_clusters=k, n_init=10, random_state=SEED)),    # 10 restarts, keep best
+        ("model", KMeans(n_clusters=k, n_init=10, random_state=SEED)),    # 10 restarts, keep lowest inertia
     ])
 
 
@@ -124,12 +124,12 @@ def plot_k_scan(scan, chosen_k, path):
     return save(fig, path)
 
 
-def plot_pca(Z, labels, k, path, n_points=8000, name="K-Means"):  # draw clusters in 2-D
+def plot_pca(Z, labels, k, path, n_points=8000, name="K-Means"):  
     pca = PCA(n_components=2, random_state=SEED).fit(Z)          # learn 2 main directions from all data
     rng = np.random.default_rng(SEED)                            # random generator (same picks every run)
     idx = rng.choice(len(Z), size=min(n_points, len(Z)), replace=False)  # pick 8,000 random bookings, no repeats
     P = pca.transform(Z[idx])                                    # 19 columns -> 2 (x, y)
-    fig, ax = plt.subplots(figsize=(7, 5.5))                     # empty chart
+    fig, ax = plt.subplots(figsize=(7, 5.5))                   
     for c in range(k):                                          
         m = labels[idx] == c                                     #   select its points
         ax.scatter(P[m, 0], P[m, 1], s=8, alpha=0.5, color=PALETTE[c % len(PALETTE)], linewidths=0,
@@ -138,7 +138,7 @@ def plot_pca(Z, labels, k, path, n_points=8000, name="K-Means"):  # draw cluster
     ax.set_xlabel(f"PC1 ({ev[0]:.0%} of variance)")              # x-axis label with %
     ax.set_ylabel(f"PC2 ({ev[1]:.0%} of variance)")              # y-axis label with %
     ax.legend(markerscale=2.5, loc="best")                       # color key
-    ax.set_title(f"{name} (k={k}) clusters in PCA 2-D projection\n(random sample of {len(idx):,} bookings)")  # title
+    ax.set_title(f"{name} (k={k}) clusters in PCA 2-D projection\n(random sample of {len(idx):,} bookings)")  
     return save(fig, path)                                      
 
 

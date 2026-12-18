@@ -31,10 +31,9 @@ def load_model(task):
     return _loaded[task]
 
 def predict_booking(booking):
-    row = pd.DataFrame([booking])  # dict -> 1-row table  user input -> DataFrame model needs a table, not a dict
-
+    row = pd.DataFrame([booking]) 
     regressor = load_model("regression")
-    adr = float(regressor.predict(row)[0])             # [112.4] -> 112.4
+    adr = float(regressor.predict(row)[0])            
 
     row["ADR"] = adr                                   # classifier needs ADR as input
     classifier = load_model("classification")
