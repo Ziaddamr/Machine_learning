@@ -21,7 +21,7 @@ from src.preprocessing.cleaning import drop_invalid_rows
 CFG = CONFIG["clustering"]["kmeans"]
 
 
-def _scores(Z, labels) -> dict:   #Z is the data after preprocessing (the 19 scaled columns)
+def _scores(Z, labels) -> dict:   #Z is the data after preprocessing (the 20 preprocessed columns)
     return {
         "silhouette": float(silhouette_score(Z, labels, sample_size=min(CFG["silhouette_sample_size"], len(Z)), random_state=SEED)),
         # is each point closer to its own cluster than to others? (higher better)
@@ -40,7 +40,7 @@ def build_kmeans_pipeline(k: int) -> Pipeline:
     from sklearn.preprocessing import FunctionTransformer
     return Pipeline([
         ("prepare", FunctionTransformer(prepare)), # fill missing Children, create TotalNights/TotalGuests
-        ("preprocess", build_preprocessor(CLUSTERING_NUMERIC, CLUSTERING_CATEGORICAL)),  # scale numeric, one-hot categorical -> 19 cols
+        ("preprocess", build_preprocessor(CLUSTERING_NUMERIC, CLUSTERING_CATEGORICAL)),  # scale numeric, one-hot categorical -> 20 cols
         ("model", KMeans(n_clusters=k, n_init=10, random_state=SEED)),    # 10 restarts, keep best
     ])
 
@@ -58,6 +58,8 @@ def profile_clusters(df: pd.DataFrame, labels) -> pd.DataFrame:  # describe each
     )
     prof["pct_of_bookings"] = prof["n_bookings"] / len(d) * 100
     for col in CLUSTERING_CATEGORICAL:
+        if col == "IsRepeatedGuest":    # already shown as pct_repeated_guest
+            continue
         mode = d.groupby("cluster")[col].agg(lambda s: s.value_counts().index[0])    #   most common value
         share = d.groupby("cluster")[col].agg(lambda s: s.value_counts(normalize=True).iloc[0] * 100)
         prof[f"top_{col}"] = mode + " (" + share.round(0).astype(int).astype(str) + "%)"
@@ -128,7 +130,7 @@ def plot_pca(Z, labels, k, path, n_points=8000, name="K-Means"):  # draw cluster
     pca = PCA(n_components=2, random_state=SEED).fit(Z)          # learn 2 main directions from all data
     rng = np.random.default_rng(SEED)                            # random generator (same picks every run)
     idx = rng.choice(len(Z), size=min(n_points, len(Z)), replace=False)  # pick 8,000 random bookings, no repeats
-    P = pca.transform(Z[idx])                                    # 19 columns -> 2 (x, y)
+    P = pca.transform(Z[idx])                                    # 20 columns -> 2 (x, y)
     fig, ax = plt.subplots(figsize=(7, 5.5))                     # empty chart
     for c in range(k):                                          
         m = labels[idx] == c                                     #   select its points

@@ -13,7 +13,7 @@ from src.tuning.search_spaces import CLUSTERING
 def get_clustering_matrix():
     df, X = load_clustering_data()    # same cleaned data as the baseline
     pipe = build_kmeans_pipeline(4)
-    Z = pipe[:-1].fit_transform(X)   # run ONLY prepare + preprocess → 19 scaled columns
+    Z = pipe[:-1].fit_transform(X)   # run ONLY prepare + preprocess → 20 columns
     return df, Z
 
 
@@ -140,4 +140,4 @@ if __name__ == "__main__":
     print("saved to", save_best_settings(best, results))
     df, Z, labels, best, scores, fit_seconds = run_kmeans_tuned()
     print(describe_tuned(df, Z, labels, best).T)
-    print(compare_baseline_tuned(best, scores, fit_seconds))
+    print(compare_baseline_tuned(best, scores, fit_seconds))

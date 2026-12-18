@@ -1,15 +1,15 @@
 {
   "algorithm": "agglomerative",
   "stage": "tuned",
-  "k": 3,
+  "k": 2,
   "n_samples": 10000,
-  "n_features_after_preprocessing": 19,
-  "fit_seconds": 4.854,
-  "silhouette": 0.43615524522927807,
-  "davies_bouldin": 0.9194346574170723,
-  "calinski_harabasz": 2871.300860759855,
+  "n_features_after_preprocessing": 20,
+  "fit_seconds": 5.409,
+  "silhouette": 0.4230642318830453,
+  "davies_bouldin": 1.0974005660899289,
+  "calinski_harabasz": 2874.9396137080535,
   "hyperparameters": {
-    "n_clusters": 3,
+    "n_clusters": 2,
     "linkage": "ward",
     "metric": "euclidean"
   },
