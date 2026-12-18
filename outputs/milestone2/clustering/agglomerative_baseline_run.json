@@ -4,7 +4,7 @@
   "k": 4,
   "n_samples": 10000,
   "n_features_after_preprocessing": 20,
-  "fit_seconds": 5.028,
+  "fit_seconds": 3.921,
   "silhouette": 0.1783095363598241,
   "davies_bouldin": 1.8018497155174593,
   "calinski_harabasz": 2293.4712372768995,

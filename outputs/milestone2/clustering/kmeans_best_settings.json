@@ -24,7 +24,7 @@
   "selection_rule": "highest silhouette, then lowest Davies-Bouldin, then lowest fit time",
   "best_settings": {
     "n_clusters": 2,
-    "init": "random",
+    "init": "k-means++",
     "n_init": 10
   },
   "best_scores": {
