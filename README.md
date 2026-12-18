@@ -277,7 +277,7 @@ segment with non-refundable deposits and a 68% post-hoc cancel rate.
 | Member | Student ID | Files | Commits |
 |---|---|---|---|
 | Yehia Mohamed Yossry | 24P0484 | `main.py` (CLI), `app.py` (Streamlit app), `src/evaluation/metrics.py`, `src/evaluation/plotting.py`, `src/clustering/agglomerative.py`, `src/evaluation/final.py`, final report | [commits](https://github.com/Ziaddamr/Machine_learning/commits?author=YehiaYossry) |
-| Youssef Ahmed Salah | 24P0111 | `src/tuning/tune_clustering.py`, `src/inference/predict.py`, `src/data/split.py`, `src/tuning/search_spaces.py` (with Youssef Shawky) | [commits](https://github.com/Ziaddamr/Machine_learning/commits?author=youssefff287) |
+| Youssef Ahmed Salah | 24P0111 | `src/clustering/baseline.py`,`src/tuning/tune_clustering.py`, `src/inference/predict.py`, `src/data/split.py`, `src/tuning/search_spaces.py` (with Youssef Shawky) | [commits](https://github.com/Ziaddamr/Machine_learning/commits?author=youssefff287) |
 | Youssef Ahmed Mohamed Shawky | 24P0132 | `src/data/load.py`, `src/features/feature_sets.py`, `src/evaluation/experiment.py`, `src/regression/models.py`, `src/classification/models.py`, `src/tuning/tune.py`, `src/tuning/search_spaces.py` (with Youssef Salah) | [commits](https://github.com/Ziaddamr/Machine_learning/commits) (author `Youssef Shawky`) |
 | Ziad Amr Mahmoud | 24P0158 | `src/preprocessing/__init__.py`, `src/preprocessing/builders.py`, `src/preprocessing/cleaning.py`, `src/preprocessing/splits.py`, `src/features/engineering.py`, `src/features/reduction.py`, `src/clustering/gmm.py` | [commits](https://github.com/Ziaddamr/Machine_learning/commits?author=Ziaddamr) |
 
