@@ -42,8 +42,11 @@ REGRESSION_CATEGORICAL = list(CLASSIFICATION_CATEGORICAL)
 
 
 CLUSTERING_NUMERIC = ["LeadTime", "TotalNights",
-                      "TotalGuests", "Children", "ADR", "IsRepeatedGuest"]
-CLUSTERING_CATEGORICAL = ["MarketSegment", "CustomerType", "DepositType"]
+                      "TotalGuests", "Children", "ADR"]
+# IsRepeatedGuest is a 0/1 flag (about 3% are 1). Scaled as a number, a repeat guest sits ~5.8
+# standard deviations from everyone else, and that single gap dominated every clustering.
+# One-hot keeps it as an unscaled 0/1, like the other categories.
+CLUSTERING_CATEGORICAL = ["MarketSegment", "CustomerType", "DepositType", "IsRepeatedGuest"]
 
 _ENGINEERING_INPUTS = ["StaysInWeekendNights", "StaysInWeekNights", "Adults", "Children", "Babies",
                        "ArrivalDateMonth"]

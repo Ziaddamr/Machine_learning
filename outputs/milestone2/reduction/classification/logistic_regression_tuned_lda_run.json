@@ -7,7 +7,7 @@
   "n_validation": 8487,
   "n_features_after_preprocessing": 81,
   "n_features_into_model": 1,
-  "fit_seconds": 2.788,
+  "fit_seconds": 0.946,
   "cv_accuracy_mean": 0.7076235034105027,
   "cv_accuracy_std": 0.00773320500080993,
   "cv_precision_mean": 0.5108695190384651,

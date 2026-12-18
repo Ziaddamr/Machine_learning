@@ -23,7 +23,7 @@ CFG = CONFIG["clustering"]["gmm"]
 
 
 # ---------------------------------------------------------------- pipeline
-def build_gmm_pipeline(k: int, covariance_type: str = None) -> Pipeline:
+def build_gmm_pipeline(k: int, covariance_type: str = None, reg_covar: float = None) -> Pipeline:
     """prepare -> preprocess (log/scale/one-hot) -> GaussianMixture."""
     return Pipeline([
         ("prepare", FunctionTransformer(prepare)),
@@ -36,7 +36,7 @@ def build_gmm_pipeline(k: int, covariance_type: str = None) -> Pipeline:
             n_init=CFG["n_init"],
             max_iter=CFG["max_iter"],
             tol=CFG["tol"],
-            reg_covar=CFG["reg_covar"],
+            reg_covar=CFG["reg_covar"] if reg_covar is None else reg_covar,
             random_state=SEED,
         )),
     ])
@@ -118,9 +118,36 @@ def save_gmm_run(run: dict, stage: str) -> pd.DataFrame:
     return profile
 
 
+# ---------------------------------------------------------------- reg_covar evidence
+def sweep_reg_covar(df=None, X=None) -> pd.DataFrame:
+    """Fit the baseline config (k, covariance_type from config.yaml) with several reg_covar values.
+    A collapsed fit shows a large POSITIVE log-likelihood per booking (a Gaussian squeezed onto a
+    0/1 column has near-infinite density) and almost every booking assigned with ~100% certainty."""
+    if X is None:
+        df, X = load_clustering_data()
+    rows = []
+    for rc in CFG["reg_covar_sweep"]:
+        pipe = build_gmm_pipeline(CFG["baseline_k"], CFG["covariance_type"], reg_covar=rc)
+        labels = pipe.fit_predict(X)
+        Z = pipe[:-1].transform(X)
+        gmm = pipe[-1]
+        top = gmm.predict_proba(Z).max(axis=1)
+        rows.append({"reg_covar": rc, "avg_log_likelihood": float(gmm.score(Z)),
+                     "mean_max_proba": float(top.mean()),
+                     "share_assigned_below_90pct": float((top < 0.9).mean()),
+                     "bic": float(gmm.bic(Z)), **_scores(Z, labels),
+                     "chosen": rc == CFG["reg_covar"]})
+        print(f"  reg_covar={rc:g}  loglik/booking={rows[-1]['avg_log_likelihood']:.2f}  "
+              f"mean max proba={rows[-1]['mean_max_proba']:.4f}", flush=True)
+    table = pd.DataFrame(rows)
+    table.to_csv(out_dir("milestone2", "clustering") / "gmm_reg_covar_sweep.csv", index=False)
+    return table
+
+
 # ---------------------------------------------------------------- tuning
 def tune_gmm_grid(df=None, X=None) -> pd.DataFrame:
-    """Fit every (covariance_type, k) combination and record internal scores. No labels used."""
+    """Fit every (covariance_type, k) combination and record silhouette, Davies-Bouldin, BIC and
+    the smallest cluster share. No labels used."""
     if X is None:
         df, X = load_clustering_data()
     space = SEARCH["gmm"]
@@ -158,13 +185,18 @@ def tune_gmm_grid(df=None, X=None) -> pd.DataFrame:
 
 
 def select_best(grid: pd.DataFrame) -> pd.Series:
-    """Lowest BIC among converged configs where every cluster has >= min_cluster_share of bookings."""
-    ok = grid[grid["converged"] & (
-        grid["min_cluster_share"] >= CFG["min_cluster_share"])]
+    """Two steps, each criterion doing the job it is suited to:
+    1. For each k, BIC picks the covariance type (best probability fit for that many clusters).
+    2. Across k, the same rule as K-Means and Agglomerative picks the number of clusters:
+       highest silhouette, Davies-Bouldin as tie-break. BIC cannot choose k here because it
+       keeps falling up to the largest k tried.
+    Only converged configs where every cluster holds >= min_cluster_share of bookings count."""
+    ok = grid[grid["converged"] & (grid["min_cluster_share"] >= CFG["min_cluster_share"])]
     if ok.empty:
         raise ValueError(
             "No GMM configuration passed the filters - look at gmm_tuning_grid.csv")
-    return ok.sort_values(["bic", "silhouette"], ascending=[True, False]).iloc[0]
+    best_per_k = ok.loc[ok.groupby("k")["bic"].idxmin()]
+    return best_per_k.sort_values(["silhouette", "davies_bouldin"], ascending=[False, True]).iloc[0]
 
 
 def run_gmm_tuned(grid: pd.DataFrame = None) -> dict:
@@ -173,9 +205,13 @@ def run_gmm_tuned(grid: pd.DataFrame = None) -> dict:
     best = select_best(grid)
     k, cov = int(best["k"]), str(best["covariance_type"])
     print(
-        f"[clustering] GMM best: {cov}, k={k} (BIC {best['bic']:,.0f})", flush=True)
+        f"[clustering] GMM best: {cov}, k={k} (silhouette {best['silhouette']:.3f}, "
+        f"Davies-Bouldin {best['davies_bouldin']:.3f}, BIC {best['bic']:,.0f})", flush=True)
 
     # mark the winner in the grid file, so the report shows what was chosen
+    grid["passes_size_floor"] = (grid["min_cluster_share"] >= CFG["min_cluster_share"]) & grid["converged"]
+    ok = grid[grid["passes_size_floor"]]
+    grid["best_bic_for_k"] = grid.index.isin(ok.groupby("k")["bic"].idxmin())
     grid["selected"] = (grid["k"] == k) & (grid["covariance_type"] == cov)
     grid.to_csv(out_dir("milestone2", "clustering") /
                 "gmm_tuning_grid.csv", index=False)
@@ -201,7 +237,8 @@ def compare_baseline_tuned(base: dict, tuned: dict) -> pd.DataFrame:
 
 
 def run_gmm_all() -> dict:
-    """Baseline -> grid search -> tuned -> comparison. Used by `py main.py cluster --algorithm gmm`."""
+    """reg_covar sweep -> baseline -> grid search -> tuned -> comparison. Used by `py main.py cluster --algorithm gmm`."""
+    sweep_reg_covar()
     base = run_gmm_baseline()
     grid = tune_gmm_grid()
     tuned = run_gmm_tuned(grid)

@@ -2,11 +2,13 @@ import json
 
 import numpy as np
 import pandas as pd
+from sklearn.base import clone
 from sklearn.decomposition import PCA
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 
 
 from src.config import SEED, out_dir
+from src.evaluation import metrics as M
 from src.evaluation.experiment import TASKS, run_supervised
 from src.evaluation.plotting import BLUE, ORANGE, plt, save
 from src.preprocessing.builders import build_pipeline
@@ -21,6 +23,9 @@ MODELS_TO_COMPARE = {
 }
 
 OUT = ("milestone2", "reduction")
+
+# component counts tried in the validation curve; "all" = PCA rotation only, nothing dropped
+N_COMPONENTS_TO_TRY = [5, 10, 20, 34, 50, "all"]
 
 
 def explained_variance(task):
@@ -88,6 +93,54 @@ def tuned_models(task):
     return build_tuned_models(task, chosen)
 
 
+def components_curve(task, chosen_n):
+    """Back the 95%-variance rule with performance: fit each compared tuned model on TRAIN with
+    several PCA sizes and score it on VALIDATION (never test). Also scores the original features
+    (no PCA) as a reference line. Saves a CSV and a plot."""
+    X_tr, y_tr = TASKS[task]["xy"](read_split("train"))
+    X_va, y_va = TASKS[task]["xy"](read_split("validation"))
+    n_columns = build_pipeline(task, "passthrough").fit(X_tr).transform(X_va.head(1)).shape[1]
+    metric = "rmse" if task == "regression" else "f1"
+
+    rows = []
+    for name, estimator in tuned_models(task).items():
+        sizes = [None] + [n_columns if n == "all" else n for n in N_COMPONENTS_TO_TRY]
+        for n in sizes:
+            reducer = None if n is None else PCA(n_components=n, random_state=SEED)
+            pipe = build_pipeline(task, clone(estimator), reducer=reducer).fit(X_tr, y_tr)
+            if task == "regression":
+                scores = M.regression_metrics(y_va, pipe.predict(X_va))
+            else:
+                scores = M.classification_metrics(
+                    y_va, pipe.predict(X_va), pipe.predict_proba(X_va)[:, 1])
+            rows.append({"model": name, "representation": "original" if n is None else "pca",
+                         "n_components": n_columns if n is None else n,
+                         **{f"val_{k}": v for k, v in scores.items()}})
+            label = "original" if n is None else f"PCA {n}"
+            print(f"[{task}] {name:20s} {label:9s} val_{metric}={scores[metric]:.3f}", flush=True)
+
+    table = pd.DataFrame(rows)
+    table.to_csv(out_dir(*OUT) / f"{task}_pca_components_curve.csv", index=False)
+
+    fig, ax = plt.subplots(figsize=(7, 4))
+    for (name, part), color in zip(table.groupby("model", sort=False), [BLUE, ORANGE]):
+        pca_part = part[part["representation"] == "pca"]
+        original = part.loc[part["representation"] == "original", f"val_{metric}"].iloc[0]
+        ax.plot(pca_part["n_components"], pca_part[f"val_{metric}"], marker="o",
+                color=color, label=f"{name} (PCA)")
+        ax.axhline(original, color=color, linestyle=":", linewidth=1,
+                   label=f"{name} (original features)")
+    ax.axvline(chosen_n, color="grey", linestyle="--", linewidth=1,
+               label=f"{chosen_n} components (95% variance)")
+    ax.set_xlabel("Number of principal components")
+    ax.set_ylabel(f"Validation {metric.upper()}" + (" (lower is better)" if metric == "rmse"
+                                                   else " (higher is better)"))
+    ax.set_title(f"{task.capitalize()}: validation {metric.upper()} vs number of PCA components")
+    ax.legend(fontsize=8)
+    save(fig, out_dir(*OUT) / f"{task}_pca_components_curve.png")
+    return table
+
+
 def compare(task, n_components):
     """Same tuned models on original, PCA and (classification only) LDA features."""
     representations = {
@@ -113,6 +166,7 @@ def run_reduction():
     for task in ["regression", "classification"]:
         n = explained_variance(task)
         table = compare(task, n)
+        components_curve(task, n)
         summary[task] = n
 
         metric = "val_rmse" if task == "regression" else "val_f1"
