@@ -5,7 +5,7 @@
   "n_samples": 53042,
   "n_features_after_preprocessing": 20,
   "inertia": 172172.4384659907,
-  "fit_seconds": 3.597,
+  "fit_seconds": 3.053,
   "silhouette": 0.18459513357798737,
   "davies_bouldin": 1.5295230734299035,
   "calinski_harabasz": 14495.856984890268,

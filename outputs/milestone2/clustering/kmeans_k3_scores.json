@@ -1,0 +1,7 @@
+{
+  "k": 3,
+  "purpose": "interpretation only, not the selected model",
+  "silhouette": 0.2552850911422105,
+  "davies_bouldin": 1.4368804459065168,
+  "calinski_harabasz": 16376.372546478979
+}

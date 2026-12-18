@@ -9,7 +9,7 @@ runs from a command-line interface and a Streamlit app that load saved pipelines
 |---|---|---|---|---|
 | A – ADR regression | `ADR` (average daily rate) | predict a number | Tuned gradient boosting | RMSE 14.97, MAE 9.21, R² 0.866 |
 | B – Cancellation classification | `IsCanceled` (0/1) | predict a category | Tuned gradient boosting | F1 0.661, recall 0.846, precision 0.542, ROC-AUC 0.849 |
-| C – Booking segmentation | none | unsupervised clustering | K-Means, Agglomerative, GMM | 3–8 interpretable segments |
+| C – Booking segmentation | none | unsupervised clustering | K-Means, Agglomerative, GMM | all three select k = 2 (families vs the rest); k = 3 reported for interpretation |
 
 - **GitHub repository:** <https://github.com/Ziaddamr/Machine_learning>
 - **Submitted commit SHA:** `FILL_IN` (run `git rev-parse HEAD` on the submitted commit)
@@ -41,7 +41,7 @@ runs from a command-line interface and a Streamlit app that load saved pipelines
 | PCA / LDA experiments | ✅ done |
 | Clustering: K-Means, Agglomerative, GMM, baseline and tuned | ✅ done |
 | Prediction from saved pipelines (`predict` CLI + Streamlit app) | ✅ done |
-| Tests (`tests/test_pipeline.py`, 13 tests) | ✅ done |
+| Tests (`tests/test_pipeline.py`, 14 tests) | ✅ done |
 | Final report | ✅ done |
 
 ## 1. Environment setup
@@ -102,9 +102,11 @@ python -m pytest -q
 - `outputs/milestone2/regression/`, `outputs/milestone2/classification/` – baseline and tuned
   results (`baseline_results.csv`, `tuned_results.csv`, one `_run.json` per model), best settings,
   diagnostic plots, and `final_test_results.json` with the final test plots
-- `outputs/milestone2/reduction/` – PCA explained variance and the original vs PCA vs LDA tables
+- `outputs/milestone2/reduction/` – PCA explained variance, the validation score for each number of
+  components (`*_pca_components_curve.csv/.png`) and the original vs PCA vs LDA tables
 - `outputs/milestone2/clustering/` – search grids, baseline vs tuned tables, cluster profiles,
-  PCA cluster plots and the dendrogram
+  PCA cluster plots, the dendrogram, the GMM `reg_covar` sweep (`gmm_reg_covar_sweep.csv`) and the
+  K-Means k = 3 interpretation view (`kmeans_k3_*`)
 - `outputs/milestone1/` – the Milestone 1 record (K-Means baseline and results summary)
 - `artifacts/<task>/*.joblib` – fitted pipelines, including `final_model.joblib` used by `predict`
   and the app. Git-ignored and excluded from the ZIP; the commands above regenerate them.
@@ -249,17 +251,42 @@ precision 0.542, accuracy 0.738, ROC-AUC 0.849.
 component; logistic regression keeps F1 0.612 from it. PCA/LDA are comparison experiments, not
 final-model candidates.
 
+The 95% rule is checked against the validation score at 5, 10, 20, 34, 50 and all components
+(`python main.py reduce`). Scores improve as components are added, but at 34 components tuned
+gradient boosting is still clearly worse than without PCA: RMSE 20.04 vs 16.08, F1 0.648 vs 0.662.
+Kept variance is not the same as kept predictive information. Numeric columns are scaled to
+variance 1 while one-hot columns stay 0/1 (variance at most 0.25), so PCA also gives the categories
+less weight.
+
 ### Clustering
 
 | Algorithm | Baseline | Tuned | Silhouette | Davies–Bouldin |
 |---|---|---|---|---|
-| K-Means (all bookings) | k = 4 | k = 3 | 0.255 → 0.435 | 1.250 → 0.905 |
-| Agglomerative (10,000 sample) | ward, k = 4 | ward, k = 3 | 0.211 → 0.436 | 1.412 → 0.919 |
-| GMM (all bookings, tuned by BIC) | full, k = 4 | full, k = 8 | 0.136 → 0.149 | 2.062 → 2.400 |
+| K-Means (all bookings) | k = 4 | k = 2 | 0.185 → 0.423 | 1.530 → 1.076 |
+| Agglomerative (10,000 sample) | ward, k = 4 | ward, k = 2 | 0.178 → 0.423 | 1.802 → 1.097 |
+| GMM (all bookings) | full, k = 4 | full, k = 2 | 0.150 → 0.416 | 1.858 → 1.100 |
 
-All three find a mainstream group (~88%), families with children (~9%, highest ADR) and repeat
-guests (~3%, lowest ADR, ~12% cancel). GMM also separates booking channels and a group-booking
-segment with non-refundable deposits and a 68% post-hoc cancel rate.
+Selection rule for all three: highest silhouette, Davies–Bouldin as tie-break, every cluster at least
+1% (Agglomerative) or 2% (GMM) of bookings. GMM uses BIC only to pick the covariance type for each k.
+
+All three select **k = 2**: families with children (9%, 99% with children, 3.4 guests, ADR ≈ 156) and
+everyone else (91%, ADR ≈ 107).
+
+**Interpretation view (K-Means, k = 3; not the selected model).** Calinski–Harabasz peaks at
+k = 3 (16,376 vs 15,651 at k = 2), but silhouette falls from 0.42 to 0.26. The extra segment is
+last-minute short stays:
+
+| Segment | Share | Lead time (days) | Nights | Guests | ADR | Repeat guests | Cancel rate (post hoc) |
+|---|---|---|---|---|---|---|---|
+| Early planners | 62.6% | 106 | 3.8 | 2.0 | 110 | 0.3% | 35.5% |
+| Last-minute short stays | 28.4% | 15 | 1.7 | 1.6 | 101 | 9.5% | 17.0% |
+| Families | 9.0% | 86 | 3.3 | 3.4 | 157 | 0.5% | 35.3% |
+
+**Two fixes made during tuning.** (1) With `reg_covar = 1e-6` the GMM collapsed onto the 0/1
+columns (log-likelihood +67.5 per booking, every assignment ~100% certain); `reg_covar = 0.1` fixes
+it (−4.9 per booking; sweep in `gmm_reg_covar_sweep.csv`). (2) `IsRepeatedGuest` was scaled as a
+number, which put the 3% of repeat guests about 5.8 standard deviations from everyone else and made
+that one flag decide the clusters. It is now one-hot encoded like the other categories.
 
 ## 7. Application
 
