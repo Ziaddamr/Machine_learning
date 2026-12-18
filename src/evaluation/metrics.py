@@ -7,6 +7,7 @@ from sklearn.metrics import (accuracy_score, make_scorer, average_precision_scor
 from src.evaluation.plotting import BLUE, ORANGE, SEQUENTIAL, TEXT_2, plt, save
 
 # sklearn scorer names used in cross-validation
+# pr = precision-recall; roc = receiver operating characteristic
 REGRESSION_CV_SCORING = {"mae": "neg_mean_absolute_error", "rmse": "neg_root_mean_squared_error", "r2": "r2"}
 CLASSIFICATION_CV_SCORING = {"accuracy": "accuracy",
                              # zero_division=0: a model that never predicts "canceled" scores 0, without warnings
@@ -15,13 +16,16 @@ CLASSIFICATION_CV_SCORING = {"accuracy": "accuracy",
                              "f1": make_scorer(f1_score, zero_division=0),
                              "roc_auc": "roc_auc", "pr_auc": "average_precision"}
 
-
+#r2 price variation explained by the model, pr_auc area under the precision-recall curve, roc_auc area under the ROC curve
 def regression_metrics(y_true, y_pred) -> dict:
     mse = mean_squared_error(y_true, y_pred)
     return {"mae": mean_absolute_error(y_true, y_pred), "mse": mse, "rmse": float(np.sqrt(mse)),
             "r2": r2_score(y_true, y_pred)}
-
-
+    
+#"accuracy":  share of all predictions that are right
+#"precision": of bookings predicted canceled, how many really were
+#"recall":    of bookings that really canceled, how many we caught
+#"f1":        balance (harmonic mean) of precision and recall
 def classification_metrics(y_true, y_pred, y_score=None) -> dict:
     out = {
         "accuracy": accuracy_score(y_true, y_pred),
@@ -64,6 +68,7 @@ def plot_regression_diagnostics(y_true, y_pred, title, path):
     axes[0].set_ylabel("predicted ADR")
     axes[0].legend(loc="upper left")
     axes[0].set_title("Predicted vs actual (validation)")
+    # graph 2 : how errors are distributed around zero (residuals) -> should be symmetric and centered around zero
     resid = np.asarray(y_true) - np.asarray(y_pred)
     axes[1].hist(resid, bins=80, color=BLUE)
     axes[1].axvline(0, color=ORANGE, lw=1.5, ls="--")
