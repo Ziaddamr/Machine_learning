@@ -136,7 +136,8 @@ src/clustering/baseline.py         K-Means baseline, internal metrics, profiles,
 src/clustering/agglomerative.py    Agglomerative clustering, dendrogram, tuning
 src/clustering/gmm.py              Gaussian Mixture baseline and tuning
 src/evaluation/experiment.py       shared protocol: 5-fold CV + validation + train scores
-src/evaluation/metrics.py          metrics and plots
+src/evaluation/metrics.py          regression and classification metrics
+src/evaluation/plotting.py         result plots (diagnostics, confusion matrix, ROC / PR)
 src/evaluation/final.py            selection rule, single test evaluation, final_model.joblib
 src/inference/predict.py           load saved pipelines, predict a new booking
 tests/test_pipeline.py             data, cleaning, leakage and pipeline tests
@@ -273,9 +274,24 @@ segment with non-refundable deposits and a 68% post-hoc cancel rate.
 
 ## 8. Member contributions
 
-| Member | Contribution | Commits |
-|---|---|---|
-| Yehia Mohamed Yossry | Data loader and first split, CLI subcommands, K-Means baseline, EDA (`explore.py`), `tune` / `evaluate` commands, final model selection and test evaluation (`final.py`), `predict` CLI, Streamlit app, Agglomerative clustering, K-Means tuning in the CLI, overfitting check, final report | [commits](https://github.com/Ziaddamr/Machine_learning/commits?author=YehiaYossry) |
-| Youssef Ahmed Salah | Regression models file, evaluation module, K-Means clustering tuning (`tune_clustering.py`) | [commits](https://github.com/Ziaddamr/Machine_learning/commits?author=youssefff287) |
-| Youssef Ahmed Mohamed Shawky | Data cleaning and 64/16/20 split, feature sets for all tasks and Country leakage check, classification baseline, decision tree / random forest / gradient boosting models, baseline and tuned results, tests | [commits](https://github.com/Ziaddamr/Machine_learning/commits) (author `Youssef Shawky`) |
-| Ziad Amr Mahmoud | Repository setup, cleaning module, reusable preprocessing builder, feature engineering, split reader, PCA / LDA in the pipeline and experiments, GMM clustering | [commits](https://github.com/Ziaddamr/Machine_learning/commits?author=Ziaddamr) |
+| Member | Student ID | Files | Commits |
+|---|---|---|---|
+| Yehia Mohamed Yossry | 24P0484 | `main.py` (CLI), `app.py` (Streamlit app), `src/evaluation/metrics.py`, `src/evaluation/plotting.py`, `src/clustering/agglomerative.py`, `src/evaluation/final.py`, final report | [commits](https://github.com/Ziaddamr/Machine_learning/commits?author=YehiaYossry) |
+| Youssef Ahmed Salah | 24P0111 | `src/tuning/tune_clustering.py`, `src/inference/predict.py`, `src/data/split.py`, `src/tuning/search_spaces.py` (with Youssef Shawky) | [commits](https://github.com/Ziaddamr/Machine_learning/commits?author=youssefff287) |
+| Youssef Ahmed Mohamed Shawky | 24P0132 | `src/data/load.py`, `src/features/feature_sets.py`, `src/evaluation/experiment.py`, `src/regression/models.py`, `src/classification/models.py`, `src/tuning/tune.py`, `src/tuning/search_spaces.py` (with Youssef Salah) | [commits](https://github.com/Ziaddamr/Machine_learning/commits) (author `Youssef Shawky`) |
+| Ziad Amr Mahmoud | 24P0158 | `src/preprocessing/__init__.py`, `src/preprocessing/builders.py`, `src/preprocessing/cleaning.py`, `src/preprocessing/splits.py`, `src/features/engineering.py`, `src/features/reduction.py`, `src/clustering/gmm.py` | [commits](https://github.com/Ziaddamr/Machine_learning/commits?author=Ziaddamr) |
+
+What each part does:
+
+- **Yehia:** the command-line interface for every step, the Streamlit app (live prediction, test
+  scores, overfitting check), the metrics and result plots, Agglomerative clustering with the
+  dendrogram, and the final model selection rule with the single test-set evaluation.
+- **Youssef Ahmed Salah:** the train / validation / test split, K-Means tuning, prediction from the
+  saved pipelines, and the hyperparameter search spaces.
+- **Youssef Ahmed Shawky:** data loading and verification, the leakage-aware feature sets, the shared
+  experiment protocol, the regression and classification models, `RandomizedSearchCV` tuning, and the
+  search spaces.
+- **Ziad Amr:** the cleaning rules, the reusable preprocessing pipeline, feature engineering, reading
+  the saved splits, the PCA / LDA experiments, and GMM clustering.
+
+Full history: <https://github.com/Ziaddamr/Machine_learning/commits/main>

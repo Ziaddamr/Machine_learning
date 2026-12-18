@@ -1,7 +1,7 @@
 import json
 import time
 import calendar
-import streamlit as st
+import streamlit as st 
 from src.inference.predict import (QUESTIONS, TEXT_COLUMNS, load_model,
                                    model_path, predict_booking)
 from src.config import OUTPUTS_DIR
