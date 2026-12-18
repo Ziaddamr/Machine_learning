@@ -14,6 +14,8 @@ from src.classification.models import BASELINE_MODELS as CLASSIFICATION_MODELS
 
 # Selection rule: best validation score among all baseline and tuned models.
 # Models within `tie` of the best count as equal; then the smallest train-validation gap wins.
+# Regression: Root Mean Squared Error is the main metric, lower is better; tie = 0.1
+# Classification: F1 is the main metric, higher is better; tie = 0.005
 RULES = {
     "regression": {"metric": "val_rmse", "lower_is_better": True, "tie": 0.1},
     "classification": {"metric": "val_f1", "lower_is_better": False, "tie": 0.005},

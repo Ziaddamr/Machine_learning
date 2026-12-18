@@ -1,9 +1,7 @@
-"""Streamlit interface: predict ADR and cancellation for one new booking."""
 import json
 import time
 import calendar
-import streamlit as st  # pyright: ignore[reportMissingImports]
-
+import streamlit as st 
 from src.inference.predict import (QUESTIONS, TEXT_COLUMNS, load_model,
                                    model_path, predict_booking)
 from src.config import OUTPUTS_DIR
@@ -15,13 +13,13 @@ st.write("Enter a booking to predict its ADR and the chance it will be canceled.
 TASKS = ("regression", "classification")
 predict_tab, models_tab = st.tabs(["Predict", "Models"])
 
-
+# written first so if predict fails, the models tab is still visible and shows the error
 with models_tab:
     LABELS = {"regression": "ADR regression",
               "classification": "Cancellation classification"}
     # (column, label, number format, lower is better)
     CARDS = {
-        "regression": [("val_rmse", "Val RMSE", ".2f", True),
+        "regression": [("val_rmse", "Val RMSE", ".2f", True), # True that lower is better
                        ("val_mae", "Val MAE", ".2f", True),
                        ("val_r2", "Val R²", ".3f", False),
                        ("fit_seconds", "Fit time (s)", ".1f", True)],
@@ -34,12 +32,12 @@ with models_tab:
 
     @st.cache_data
     def results_table(task):
-        return read_results(task)
+        return read_results(task) #function in final.py that combines baseline and tuned results into one table
 
     for task in TASKS:
         table = results_table(task)
-        name, stage, _ = choose_model(task)
-        rule = RULES[task]
+        name, stage, _ = choose_model(task) #eg. (gradient_boosting, tuned, _) the best model name, stage 
+        rule = RULES[task] # Drop dummy models , find best validation socre: lowest rmse for regression, highest f1 for classification. If multiple models are within `tie` of the best, choose the one with the smallest train-validation gap. like in caption
         best_word = "lowest" if rule["lower_is_better"] else "highest"
 
         st.subheader(LABELS[task])
@@ -57,6 +55,7 @@ with models_tab:
                 delta = f"{change:+{fmt}} vs baseline"
             card.metric(label, f"{row[column]:{fmt}}", delta=delta,
                         delta_color="inverse" if lower else "normal")
+                   
                     # final test-set result (scored once by `py main.py final`)
         final_path = OUTPUTS_DIR / "milestone2" / task / "final_test_results.json"
         if final_path.exists():
@@ -72,6 +71,7 @@ with models_tab:
                                 delta_color="inverse" if lower else "normal")
         else:
             st.info(f"No test result yet. Run: py main.py final --task {task}")
+                 
                     # overfitting meter: same model scored on its own training data vs new data
         metric_col = rule["metric"]                       # val_rmse or val_f1
         train_col = metric_col.replace("val_", "train_")  # train_rmse or train_f1
@@ -171,7 +171,9 @@ with predict_tab:
         low, high = LIMITS.get(column, (0, None))
         return st.number_input(column, min_value=low, max_value=high, step=1, value=default)
 
-
+   # Layout: 4 sections x 3 columns (i % 3 -> left, middle, right). SECTIONS is layout only;
+   # the assert guarantees every QUESTIONS field appears exactly once. booking = the user's
+   # inputs in QUESTIONS order -> the same dict the CLI sends to predict_booking.
     SECTIONS = {
         "Stay": ["ArrivalDateYear", "ArrivalDateMonth", "ArrivalDateDayOfMonth",
                  "LeadTime", "StaysInWeekendNights", "StaysInWeekNights"],
@@ -196,6 +198,7 @@ with predict_tab:
 
     # same column order as QUESTIONS / the CLI
     booking = {column: values[column] for column, _, _ in QUESTIONS}
+    #errors stops the prediction , warnings are just shown to the user
     def check_booking(b):
         """Training cleaning rules (invalid_row_mask) plus a real calendar date."""
         errors, warnings = [], []

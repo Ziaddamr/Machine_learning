@@ -1,27 +1,27 @@
 {
   "algorithm": "gmm",
   "stage": "tuned",
-  "k": 8,
+  "k": 2,
   "n_samples": 53042,
-  "n_features_after_preprocessing": 19,
-  "fit_seconds": 12.904,
-  "silhouette": 0.14883881569241783,
-  "davies_bouldin": 2.4000663256862973,
-  "calinski_harabasz": 6041.922937672735,
-  "bic": -7453009.447017654,
-  "aic": -7467917.018255308,
-  "avg_log_likelihood": 70.42791578612523,
+  "n_features_after_preprocessing": 20,
+  "fit_seconds": 3.676,
+  "silhouette": 0.4162627586545303,
+  "davies_bouldin": 1.0995444181133207,
+  "calinski_harabasz": 15529.388429314537,
+  "bic": 665015.5225034705,
+  "aic": 660922.3775716309,
+  "avg_log_likelihood": -6.2214884202295435,
   "converged": true,
-  "n_iter": 12,
-  "mean_max_proba": 0.9999999709857639,
+  "n_iter": 3,
+  "mean_max_proba": 0.9947535591539223,
   "hyperparameters": {
-    "n_components": 8,
+    "n_components": 2,
     "covariance_type": "full",
     "init_params": "kmeans",
     "n_init": 5,
     "max_iter": 200,
     "tol": 0.001,
-    "reg_covar": 1e-06,
+    "reg_covar": 0.1,
     "random_state": 42
   },
   "numeric_features": [
@@ -29,12 +29,12 @@
     "TotalNights",
     "TotalGuests",
     "Children",
-    "ADR",
-    "IsRepeatedGuest"
+    "ADR"
   ],
   "categorical_features": [
     "MarketSegment",
     "CustomerType",
-    "DepositType"
+    "DepositType",
+    "IsRepeatedGuest"
   ]
 }

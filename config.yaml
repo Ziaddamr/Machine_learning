@@ -27,6 +27,7 @@ clustering:
     baseline_k: 4
     k_scan: [2, 3, 4, 5, 6, 7, 8]
     silhouette_sample_size: 10000
+    interpretation_k: 3   
   agglomerative:
     sample_size: 10000
     baseline_k: 4
@@ -38,5 +39,10 @@ clustering:
     n_init: 5                  # number of K-Means-initialised restarts; keep the best
     max_iter: 200              # max E+M rounds
     tol: 1.0e-3                # stop when log-likelihood improves less than this
-    reg_covar: 1.0e-6          # tiny value added to the covariance diagonal
-    min_cluster_share: 0.01    # every cluster must hold >= 1% of bookings to be selectable
+    # reg_covar is added to every covariance diagonal. With 1e-6 the Gaussians collapsed onto the
+    # 0/1 one-hot columns (positive log-likelihood, every assignment 100% certain).
+    # Evidence: outputs/milestone2/clustering/gmm_reg_covar_sweep.csv
+    reg_covar: 0.1
+    reg_covar_sweep: [1.0e-6, 1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1, 1.0]
+    min_cluster_share: 0.02    # every cluster must hold >= 2% of bookings to be selectable
+                               # (not 5%: the repeat-guest segment is a real 2.9% group)

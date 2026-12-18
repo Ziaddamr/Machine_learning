@@ -20,23 +20,25 @@ CFG = CONFIG["clustering"]["agglomerative"]
 
 
 def load_agglomerative_sample():
-    """Fit preprocessing on ALL rows (same scaling as K-Means), cluster only a seeded sample."""
+    # Same cleaned data and same 9 clustering variables as K-Means
     df, X = load_clustering_data()
+     # Feature engineering + scaling/one-hot, FITTED on all ~53k rows
+     # -> scaling is identical to K-Means, so the comparison is fair
     prep = Pipeline([
         ("prepare", FunctionTransformer(prepare)),
         ("preprocess", build_preprocessor(CLUSTERING_NUMERIC, CLUSTERING_CATEGORICAL)),
     ]).fit(X)
 
     rng = np.random.default_rng(SEED)
-    idx = np.sort(rng.choice(len(X), size=min(CFG["sample_size"], len(X)), replace=False))
-    Z = prep.transform(X.iloc[idx])
+    idx = np.sort(rng.choice(len(X), size=min(CFG["sample_size"], len(X)), replace=False)) 
+    Z = prep.transform(X.iloc[idx]) 
     return df.iloc[idx], Z, prep
 
 
 def run_agglomerative_baseline() -> dict:
     k, linkage = CFG["baseline_k"], CFG["baseline_linkage"]
     res_dir = out_dir("milestone2", "clustering")
-    df_s, Z, _ = load_agglomerative_sample()
+    df_s, Z, _ = load_agglomerative_sample() # df_s is the sampled dataframe, Z is the preprocessed feature matrix(10k rows)
     print(f"[clustering] Agglomerative baseline k={k}, linkage={linkage} on {len(Z):,} sampled bookings ...",
           flush=True)
 
@@ -97,7 +99,10 @@ def tune_agglomerative() -> dict:
             rows.append(row)
             print(f"  {linkage:>8}  k={k}  sil={row['silhouette']:.3f}  "
                   f"DB={row['davies_bouldin']:.3f}  smallest={smallest:.1%}", flush=True)
-
+            
+    # Selection rule: every cluster >= 1% of the sample, then highest silhouette, then lowest DB
+    # silhouette is each point closer to its own cluster than to others? (higher better)
+    # davies_bouldin is how much clusters overlap their closest neighbor (lower better)
     grid = pd.DataFrame(rows)
     grid["selectable"] = grid["smallest_cluster_share"] >= CFG["min_cluster_share"]
     grid = grid.sort_values(["selectable", "silhouette", "davies_bouldin"],

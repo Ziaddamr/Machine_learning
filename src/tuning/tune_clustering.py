@@ -5,15 +5,14 @@ import joblib
 import pandas as pd
 from sklearn.cluster import KMeans
 from sklearn.model_selection import ParameterGrid
-
+from src.config import ARTIFACTS_DIR, CONFIG, SEED, out_dir
 from src.clustering.baseline import (_scores, build_kmeans_pipeline, load_clustering_data, plot_pca, profile_clusters)
-from src.config import ARTIFACTS_DIR, SEED, out_dir
 from src.tuning.search_spaces import CLUSTERING
 
 def get_clustering_matrix():
     df, X = load_clustering_data()    # same cleaned data as the baseline
     pipe = build_kmeans_pipeline(4)
-    Z = pipe[:-1].fit_transform(X)   # run ONLY prepare + preprocess → 20 scaled columns
+    Z = pipe[:-1].fit_transform(X)   # run ONLY prepare + preprocess → 20 columns
     return df, Z
 
 
@@ -116,6 +115,21 @@ def describe_tuned(df, Z, labels, best):
     plot_pca(Z, labels, best["n_clusters"], res_dir / "kmeans_tuned_pca_2d.png")
     return profile
 
+def describe_interpretation_k(df, X, best, k=None):
+  
+    k = k or CONFIG["clustering"]["kmeans"]["interpretation_k"]
+    pipe = build_kmeans_pipeline(k)
+    pipe.set_params(model__init=best["init"], model__n_init=best["n_init"])
+    labels = pipe.fit_predict(X)
+    Z = pipe[:-1].transform(X)
+    res_dir = out_dir("milestone2", "clustering")
+    profile = profile_clusters(df, labels)
+    profile.to_csv(res_dir / f"kmeans_k{k}_cluster_profiles.csv", index=False)
+    info = {"k": k, "purpose": "interpretation only, not the selected model",
+            **{key: float(v) for key, v in _scores(Z, labels).items()}}
+    (res_dir / f"kmeans_k{k}_scores.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
+    plot_pca(Z, labels, k, res_dir / f"kmeans_k{k}_pca_2d.png", name="K-Means interpretation view")
+    return profile
 
 def compare_baseline_tuned(best, scores, fit_seconds):
     base = pd.read_csv(out_dir("milestone1", "clustering") / "baseline_results.csv").iloc[0]

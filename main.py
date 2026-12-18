@@ -96,7 +96,8 @@ def cmd_cluster(args):
     df, Z, labels, best, scores, fit_seconds = T.run_kmeans_tuned()
     print(T.describe_tuned(df, Z, labels, best).to_string(index=False))
     print(T.compare_baseline_tuned(best, scores, fit_seconds).to_string(index=False))
-
+    print("\nInterpretation view (not the selected model):")
+    print(T.describe_interpretation_k(df, T.load_clustering_data()[1], best).to_string(index=False))
 
 def cmd_milestone1(args):
     """split -> regression + classification baselines -> K-Means baseline -> results summary."""

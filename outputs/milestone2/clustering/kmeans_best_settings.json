@@ -23,13 +23,13 @@
   },
   "selection_rule": "highest silhouette, then lowest Davies-Bouldin, then lowest fit time",
   "best_settings": {
-    "n_clusters": 3,
-    "init": "k-means++",
+    "n_clusters": 2,
+    "init": "random",
     "n_init": 10
   },
   "best_scores": {
-    "silhouette": 0.435042130613587,
-    "davies_bouldin": 0.905494994741089,
-    "calinski_harabasz": 15033.883766331704
+    "silhouette": 0.42335909505693525,
+    "davies_bouldin": 1.0757839215418623,
+    "calinski_harabasz": 15651.233870113867
   }
 }

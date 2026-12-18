@@ -124,3 +124,15 @@ def test_pipeline_handles_unseen_category_and_missing_value(cleaned):
     new["Country"] = "XYZ"        # never seen in training
     new["LeadTime"] = np.nan      # user left it empty
     assert np.isfinite(pipe.predict(new)).all()
+
+
+# ---------------------------------------------------------------- clustering
+def test_gmm_is_not_degenerate(cleaned):
+    """reg_covar must stop components shrinking onto 0/1 columns (positive log-likelihood = collapse)."""
+    from src.clustering.gmm import CFG, build_gmm_pipeline
+    assert CFG["reg_covar"] >= 1e-3
+    X = F.get_X_clustering(cleaned.sample(3000, random_state=42))
+    pipe = build_gmm_pipeline(3, "full")
+    pipe.set_params(model__n_init=1)
+    pipe.fit(X)
+    assert pipe[-1].score(pipe[:-1].transform(X)) < 0

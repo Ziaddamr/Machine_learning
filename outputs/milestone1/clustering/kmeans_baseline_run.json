@@ -3,12 +3,12 @@
   "stage": "baseline",
   "k": 4,
   "n_samples": 53042,
-  "n_features_after_preprocessing": 19,
-  "inertia": 189398.30085234428,
-  "fit_seconds": 2.721,
-  "silhouette": 0.25491535847216945,
-  "davies_bouldin": 1.2500456077197735,
-  "calinski_harabasz": 16241.18989380578,
+  "n_features_after_preprocessing": 20,
+  "inertia": 172172.4384659907,
+  "fit_seconds": 3.597,
+  "silhouette": 0.18459513357798737,
+  "davies_bouldin": 1.5295230734299035,
+  "calinski_harabasz": 14495.856984890268,
   "hyperparameters": {
     "n_clusters": 4,
     "n_init": 10,
@@ -20,12 +20,12 @@
     "TotalNights",
     "TotalGuests",
     "Children",
-    "ADR",
-    "IsRepeatedGuest"
+    "ADR"
   ],
   "categorical_features": [
     "MarketSegment",
     "CustomerType",
-    "DepositType"
+    "DepositType",
+    "IsRepeatedGuest"
   ]
 }

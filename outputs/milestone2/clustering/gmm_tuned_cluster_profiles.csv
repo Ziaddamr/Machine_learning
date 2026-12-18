@@ -1,9 +1,3 @@
 cluster,n_bookings,mean_lead_time,mean_nights,mean_guests,pct_with_children,mean_adr,pct_repeated_guest,pct_of_bookings,top_MarketSegment,top_CustomerType,top_DepositType,post_hoc_cancel_rate_pct
-0,29569,79.8,3.3,2.0,0.0,116.4,0.0,55.7,Online TA (100%),Transient (95%),No Deposit (100%),36.3
-1,2330,89.5,3.4,3.0,100.0,133.0,0.0,4.4,Online TA (79%),Transient (100%),No Deposit (100%),35.3
-2,1542,12.3,1.8,1.3,2.1,71.3,100.0,2.9,Corporate (57%),Transient (88%),No Deposit (99%),12.1
-3,6501,95.9,3.3,1.8,0.0,86.3,0.0,12.3,Offline TA/TO (100%),Transient (62%),No Deposit (100%),14.1
-4,7245,59.0,2.9,1.8,0.0,107.6,0.0,13.7,Direct (58%),Transient (58%),No Deposit (100%),18.1
-5,2756,84.6,3.3,3.4,87.5,167.7,0.0,5.2,Online TA (71%),Transient (75%),No Deposit (100%),32.9
-6,1301,177.4,2.5,1.7,3.2,90.3,0.0,2.5,Groups (56%),Transient (70%),Non Refund (64%),68.3
-7,1798,20.4,2.2,1.4,6.2,78.2,0.0,3.4,Corporate (70%),Transient (69%),No Deposit (100%),13.9
+0,4950,86.2,3.3,3.3,99.5,153.5,0.6,9.3,Online TA (78%),Transient (91%),No Deposit (100%),34.5
+1,48092,77.2,3.1,1.9,0.0,107.3,3.1,90.7,Online TA (64%),Transient (83%),No Deposit (98%),29.8
