@@ -63,7 +63,13 @@ def plot_lda_projection():
     """Fit LDA on TRAIN, project VALIDATION onto its single direction, histogram by class."""
     X_tr, y_tr = TASKS["classification"]["xy"](read_split("train"))
     X_va, y_va = TASKS["classification"]["xy"](read_split("validation"))
-
+    """Hena benesta5dem el training x w y 3alashan netala3 bihom el weights
+       el hanesta5demha ma3 el x validation
+       El fekra hena we7na ben transform benesta5dem el X validation bas
+       w bentala3 el z w ba3d keda ben plot el z di w 
+       ben7ot el lon beta3 el histogram 3ala asas el y validation 
+       fa 3alashan ne7aded ba3d keda  bene7tag ne7ot threshold masalan if z > .. da keda kaza
+       """
     pipe = build_pipeline("classification", "passthrough",
                           reducer=LinearDiscriminantAnalysis(n_components=1))
     pipe.fit(X_tr, y_tr)
@@ -84,6 +90,8 @@ def plot_lda_projection():
 
 def tuned_models(task):
     """Fresh copies of the compared models, with their tuned settings from best_settings.json."""
+    """Bengib el best settings 3alashan neshof el pca fe3lan
+       hay help naf el model el e7na han runno wala la"""
     path = out_dir("milestone2", task) / "best_settings.json"
     if not path.exists():
         raise FileNotFoundError(
@@ -99,15 +107,29 @@ def components_curve(task, chosen_n):
     (no PCA) as a reference line. Saves a CSV and a plot."""
     X_tr, y_tr = TASKS[task]["xy"](read_split("train"))
     X_va, y_va = TASKS[task]["xy"](read_split("validation"))
-    n_columns = build_pipeline(task, "passthrough").fit(X_tr).transform(X_va.head(1)).shape[1]
+    n_columns = build_pipeline(task, "passthrough").fit(
+        X_tr).transform(X_va.head(1)).shape[1]
     metric = "rmse" if task == "regression" else "f1"
 
     rows = []
+    """Piece 1: for name, estimator in tuned_models(task).items():
+tuned_models(task) returns a dictionary, a set of labeled items:
+python
+{
+    "decision_tree": <a decision tree with tuned settings>,
+    "gradient_boosting": <a gradient boosting model with tuned settings>
+}
+Round 1:  name = "decision_tree"      estimator = <the tuned tree>
+Round 2:  name = "gradient_boosting"  estimator = <the tuned GB>
+"""
     for name, estimator in tuned_models(task).items():
-        sizes = [None] + [n_columns if n == "all" else n for n in N_COMPONENTS_TO_TRY]
+        sizes = [None] + [n_columns if n ==
+                          "all" else n for n in N_COMPONENTS_TO_TRY]
         for n in sizes:
-            reducer = None if n is None else PCA(n_components=n, random_state=SEED)
-            pipe = build_pipeline(task, clone(estimator), reducer=reducer).fit(X_tr, y_tr)
+            reducer = None if n is None else PCA(
+                n_components=n, random_state=SEED)
+            pipe = build_pipeline(task, clone(estimator),
+                                  reducer=reducer).fit(X_tr, y_tr)
             if task == "regression":
                 scores = M.regression_metrics(y_va, pipe.predict(X_va))
             else:
@@ -117,15 +139,18 @@ def components_curve(task, chosen_n):
                          "n_components": n_columns if n is None else n,
                          **{f"val_{k}": v for k, v in scores.items()}})
             label = "original" if n is None else f"PCA {n}"
-            print(f"[{task}] {name:20s} {label:9s} val_{metric}={scores[metric]:.3f}", flush=True)
+            print(
+                f"[{task}] {name:20s} {label:9s} val_{metric}={scores[metric]:.3f}", flush=True)
 
     table = pd.DataFrame(rows)
-    table.to_csv(out_dir(*OUT) / f"{task}_pca_components_curve.csv", index=False)
+    table.to_csv(out_dir(*OUT) /
+                 f"{task}_pca_components_curve.csv", index=False)
 
     fig, ax = plt.subplots(figsize=(7, 4))
     for (name, part), color in zip(table.groupby("model", sort=False), [BLUE, ORANGE]):
         pca_part = part[part["representation"] == "pca"]
-        original = part.loc[part["representation"] == "original", f"val_{metric}"].iloc[0]
+        original = part.loc[part["representation"]
+                            == "original", f"val_{metric}"].iloc[0]
         ax.plot(pca_part["n_components"], pca_part[f"val_{metric}"], marker="o",
                 color=color, label=f"{name} (PCA)")
         ax.axhline(original, color=color, linestyle=":", linewidth=1,
@@ -134,8 +159,9 @@ def components_curve(task, chosen_n):
                label=f"{chosen_n} components (95% variance)")
     ax.set_xlabel("Number of principal components")
     ax.set_ylabel(f"Validation {metric.upper()}" + (" (lower is better)" if metric == "rmse"
-                                                   else " (higher is better)"))
-    ax.set_title(f"{task.capitalize()}: validation {metric.upper()} vs number of PCA components")
+                                                    else " (higher is better)"))
+    ax.set_title(
+        f"{task.capitalize()}: validation {metric.upper()} vs number of PCA components")
     ax.legend(fontsize=8)
     save(fig, out_dir(*OUT) / f"{task}_pca_components_curve.png")
     return table
