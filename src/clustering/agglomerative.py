@@ -20,10 +20,11 @@ CFG = CONFIG["clustering"]["agglomerative"]
 
 
 def load_agglomerative_sample():
-    # Same cleaned data and same 9 clustering variables as K-Means
+    # Same cleaned data and same 9 clustering variables as K-Means, 5 numeric(LeadTime, TotalNights, TotalGuests, Children, ADR) + 4 categorical(MarketSegment, CustomerType, DepositType, IsRepeatedGuest)
     df, X = load_clustering_data()
-     # Feature engineering + scaling/one-hot, FITTED on all ~53k rows
+     # Feature engineering + scaling/one-hot, FITTED on all ~53k rows  , tranformer is a wrapper function that  makes it a worker 
      # -> scaling is identical to K-Means, so the comparison is fair
+     #prep learns the scaling parameters from all rows, then transforms the sampled rows (not fitted on the sample)
     prep = Pipeline([
         ("prepare", FunctionTransformer(prepare)),
         ("preprocess", build_preprocessor(CLUSTERING_NUMERIC, CLUSTERING_CATEGORICAL)),
@@ -46,7 +47,9 @@ def run_agglomerative_baseline() -> dict:
     t0 = time.perf_counter()
     labels = model.fit_predict(Z)
     fit_seconds = time.perf_counter() - t0
-
+   #Silhouette (−1 to 1, higher is better): is each booking closer to its own cluster than to the next one?
+   #Davies-Bouldin (lower is better): how much each cluster overlaps its nearest neighbor.
+   #Calinski-Harabasz (higher is better): spread between clusters ÷ spread inside clusters.
     result = {"algorithm": "agglomerative", "stage": "baseline", "k": k, "n_samples": len(Z),
               "n_features_after_preprocessing": Z.shape[1], "fit_seconds": round(fit_seconds, 3),
               **_scores(Z, labels),
@@ -85,7 +88,9 @@ def tune_agglomerative() -> dict:
     res_dir = out_dir("milestone2", "clustering")
     df_s, Z, _ = load_agglomerative_sample()
     print(f"[clustering] Agglomerative tuning on {len(Z):,} sampled bookings ...", flush=True)
-
+   # ward: minimizes the increase in variance. It tends to give compact, balanced clusters.
+   #complete: the distance between the farthest points of the two clusters.
+   #average: the average distance between all pairs.
     rows = []
     space = SPACES["agglomerative"]
     for linkage in space["linkage"]:
@@ -101,8 +106,6 @@ def tune_agglomerative() -> dict:
                   f"DB={row['davies_bouldin']:.3f}  smallest={smallest:.1%}", flush=True)
             
     # Selection rule: every cluster >= 1% of the sample, then highest silhouette, then lowest DB
-    # silhouette is each point closer to its own cluster than to others? (higher better)
-    # davies_bouldin is how much clusters overlap their closest neighbor (lower better)
     grid = pd.DataFrame(rows)
     grid["selectable"] = grid["smallest_cluster_share"] >= CFG["min_cluster_share"]
     grid = grid.sort_values(["selectable", "silhouette", "davies_bouldin"],
