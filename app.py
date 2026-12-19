@@ -241,7 +241,7 @@ with predict_tab:
 
         adr_col, prob_col, label_col = st.columns(3)
         adr_col.metric("Predicted ADR", f"{result['adr']:.2f}")
-        prob_col.metric("Cancellation probability", f"{result['cancel_probability']:.0%}")
+        prob_col.metric("Cancellation probability", f"{result['cancel_probability']:.1%}")
         label_col.metric("Prediction", "CANCELED" if result["will_cancel"] else "Not canceled")
         st.progress(result["cancel_probability"])
         elapsed_ms = (time.perf_counter() - start) * 1000
